@@ -1,7 +1,25 @@
 # CLAUDE.md
 
-Progetto d'esame (esame di Stato ITS) nato dallo **scheletro**: la traccia è in `traccia-esame.md`.
+Progetto d'esame (esame di Stato ITS) nato dallo **scheletro**: la traccia è in `traccia-esame.md` (PDF originale in `docs/traccia-originale.pdf`), l'analisi approvata in `docs/analisi-traccia.md`.
 Rispondi sempre in **italiano**.
+
+## L'app della traccia: Academy aziendale
+
+Piattaforma interna per i percorsi formativi dei dipendenti. Nome nel frontend (`NOME_APP`): **Academy aziendale**.
+
+- **Regola generale:** si rispetta la traccia **alla lettera**. Non si aggiunge nulla che non chieda (nemmeno come miglioria) e non si toglie nulla di ciò che chiede.
+- **Ruoli** (colonna `utenti.ruolo`): `'Dipendente'` (default, è il ruolo di chi si registra) e `'Referente'` (nelle pagine "Referente Academy", esiste solo nel seed). Middleware: `soloReferenti` e `soloDipendenti`, copiati da `soloResponsabili`.
+- **Tabelle:** `utenti`, `corsi` (titolo, descrizione, categoria come testo, durata_ore intero > 0, obbligatorio, attivo), `assegnazioni_corsi` (corso_id, dipendente_id, data_assegnazione, data_scadenza, stato, data_completamento).
+- **Stati dell'assegnazione:** `Assegnato`, `Completato`, `Scaduto`, `Annullato`. Nel database si scrivono solo Assegnato, Completato e Annullato; **Scaduto si calcola in lettura** (Assegnato con `data_scadenza` < oggi).
+- **Regole della traccia (sempre nel backend, non solo nel frontend):**
+  - Dipendente: vede e completa **solo le proprie** assegnazioni (elenco filtrato con l'id del token; dettaglio o completamento di un'altra → 403; il filtro `dipendente_id` mandato da lui si ignora). Non vede il catalogo corsi.
+  - Referente: unico che gestisce i corsi, vede l'elenco dei dipendenti, vede tutte le assegnazioni, le crea, modifica e annulla, vede le statistiche.
+  - Corso non attivo → non usabile per nuove assegnazioni (`POST` → 409, e fuori dalle tendine). Corso con assegnazioni → non eliminabile (409, più `ON DELETE RESTRICT`).
+  - Completa: solo da Assegnato o Scaduto; `data_completamento` = oggi messa dal server; 409 se oggi è prima della data di assegnazione.
+  - Modifica (`PUT`) e annulla: solo da Assegnato o Scaduto (409 altrimenti). Lo stato cambia solo con `/completa` e `/annulla`.
+  - Nessun `DELETE` sulle assegnazioni, nessun endpoint per le categorie, nessun controllo sui doppioni, nessun endpoint di logout.
+- **Validazioni della traccia:** email obbligatoria e unica, password non vuota, titolo e categoria obbligatori, durata > 0, corso e dipendente obbligatori ed esistenti, scadenza ≥ assegnazione, completamento ≥ assegnazione, stato tra quelli previsti.
+- **Requisito avanzato:** `GET /api/statistiche/academy` (solo Referente), per mese e categoria: assegnazioni, completamenti, percentuale; filtri `mese`, `categoria`, `dipendente_id`. Le decisioni si prendono con `/avanzato`.
 
 Prima di modificare qualcosa leggi `traccia-esame.md`, `docs/analisi-traccia.md` (se c'è), `docs/endpoint.md` (se c'è), `README.md`, `api/server.js`, `db/schema.sql` e `db/seed.sql`.
 Il metodo d'esame (fasi, tempi, prompt, checklist) è in `docs/metodo/dispensa-esame-con-claude.md`; i comandi personalizzati sono in `.claude/commands/` e spiegati in `docs/metodo/comandi-personalizzati.md`.

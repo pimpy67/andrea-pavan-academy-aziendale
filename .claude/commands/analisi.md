@@ -4,6 +4,12 @@ description: Analizza la traccia d'esame e scrive docs/analisi-traccia.md (nessu
 Sono all'esame di Stato (o in una simulazione) e ho 8 ore. La traccia è in traccia-esame.md.
 Leggi CLAUDE.md, README.md, docker-compose.yml, db/schema.sql, api/server.js e, se esiste, la cartella frontend/.
 
+Regola generale: l'analisi rispetta la traccia ALLA LETTERA. Sviluppa al meglio le consegne della traccia
+senza aggiungere né togliere nulla: niente migliorie, funzioni, endpoint, pagine, controlli, contatori o vincoli
+che la traccia non chieda (nemmeno "comodi" o "più sicuri"), e niente tagli a ciò che chiede.
+I punti ambigui servono solo a decidere come realizzare ciò che la traccia lascia aperto, non ad aggiungere requisiti.
+Per ogni elemento proposto deve essere chiaro da quale frase della traccia nasce; se non nasce da nessuna, non va proposto.
+
 Non scrivere codice. Scrivi in docs/analisi-traccia.md:
 1. un riassunto della traccia in 10 righe;
 2. le entità del modello dei dati, con i campi, i tipi proposti e le relazioni;
