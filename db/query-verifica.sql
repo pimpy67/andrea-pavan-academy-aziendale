@@ -1,19 +1,332 @@
 -- =====================================================================
--- Query di verifica – da eseguire in pgAdmin (Strumento di query, F5)
+-- Query di verifica – Academy aziendale
+-- Da eseguire in pgAdmin (Strumento di query, F5) oppure con psql.
 --
 -- Il metodo: ogni query dell'API si prova QUI prima, con valori fissi
--- (es. WHERE utente_id = 2). Solo quando il risultato è giusto la si porta
+-- (es. WHERE dipendente_id = 3). Solo quando il risultato è giusto la si porta
 -- in api/server.js, dove i valori fissi diventano $1, $2...
 -- I comandi /database e /endpoint aggiungono qui le loro query.
+--
+-- I risultati attesi valgono con il seed (db/seed.sql) e la data di oggi 7/12/2026:
+-- "Scaduto" si calcola con CURRENT_DATE, quindi in un altro giorno può cambiare.
 -- =====================================================================
 
--- Quanti utenti per ruolo?   Attesi con il seed dello scheletro: Responsabile 1, Dipendente 1
+
+-- =====================================================================
+-- 1. CONTEGGI
+-- =====================================================================
+
+-- 1.1 Righe per tabella.   Atteso: utenti 6, corsi 8, assegnazioni 18
+SELECT
+    (SELECT count(*) FROM utenti)             AS utenti,
+    (SELECT count(*) FROM corsi)              AS corsi,
+    (SELECT count(*) FROM assegnazioni_corsi) AS assegnazioni;
+
+-- 1.2 Utenti per ruolo.   Atteso: Dipendente 4, Referente 2
 SELECT ruolo, count(*) AS quanti
 FROM utenti
 GROUP BY ruolo
 ORDER BY ruolo;
 
--- Dati di un utente, senza l'hash della password (come GET /api/utenti/me con Dipendente Uno)
-SELECT utente_id, nome, cognome, email, ruolo
+-- 1.3 Corsi attivi e non attivi.   Atteso: false 1, true 7
+SELECT attivo, count(*) AS quanti
+FROM corsi
+GROUP BY attivo
+ORDER BY attivo;
+
+-- 1.4 Assegnazioni per stato SALVATO.   Atteso: Annullato 3, Assegnato 8, Completato 7
+SELECT stato, count(*) AS quante
+FROM assegnazioni_corsi
+GROUP BY stato
+ORDER BY stato;
+
+-- 1.5 Assegnazioni per stato EFFETTIVO (Scaduto calcolato: Assegnato con scadenza passata).
+--     Atteso: Annullato 3, Assegnato 5, Completato 7, Scaduto 3
+SELECT
+    CASE
+        WHEN stato = 'Assegnato' AND data_scadenza < CURRENT_DATE THEN 'Scaduto'
+        ELSE stato
+    END AS stato_effettivo,
+    count(*) AS quante
+FROM assegnazioni_corsi
+GROUP BY stato_effettivo
+ORDER BY stato_effettivo;
+
+
+-- =====================================================================
+-- 2. RELAZIONI: JOIN e righe orfane
+-- =====================================================================
+
+-- 2.1 Ogni assegnazione con il titolo del corso e il nome del dipendente.   Atteso: 18 righe
+SELECT a.assegnazione_id, c.titolo, c.categoria, u.nome, u.cognome, a.stato
+FROM assegnazioni_corsi a
+JOIN corsi c  ON c.corso_id  = a.corso_id
+JOIN utenti u ON u.utente_id = a.dipendente_id
+ORDER BY a.assegnazione_id;
+
+-- 2.2 Assegnazioni orfane di corso (corso_id che non esiste).   Atteso: 0 righe
+SELECT a.assegnazione_id
+FROM assegnazioni_corsi a
+LEFT JOIN corsi c ON c.corso_id = a.corso_id
+WHERE c.corso_id IS NULL;
+
+-- 2.3 Assegnazioni orfane di dipendente (dipendente_id che non esiste).   Atteso: 0 righe
+SELECT a.assegnazione_id
+FROM assegnazioni_corsi a
+LEFT JOIN utenti u ON u.utente_id = a.dipendente_id
+WHERE u.utente_id IS NULL;
+
+-- 2.4 Assegnazioni date a un utente che NON è Dipendente (la FK non lo impedisce: lo fa l'API).
+--     Atteso: 0 righe
+SELECT a.assegnazione_id, u.ruolo
+FROM assegnazioni_corsi a
+JOIN utenti u ON u.utente_id = a.dipendente_id
+WHERE u.ruolo <> 'Dipendente';
+
+-- 2.5 Quante assegnazioni ha ogni corso (0 = si può eliminare).
+--     Atteso: 8 righe; corso 8 "Public speaking" 0, corso 7 (non attivo) 2
+SELECT c.corso_id, c.titolo, c.attivo, count(a.assegnazione_id) AS assegnazioni
+FROM corsi c
+LEFT JOIN assegnazioni_corsi a ON a.corso_id = c.corso_id
+GROUP BY c.corso_id, c.titolo, c.attivo
+ORDER BY c.corso_id;
+
+
+-- =====================================================================
+-- 3. QUERY PRINCIPALI DELL'API (con valori fissi)
+-- =====================================================================
+
+-- 3.1 GET /api/utenti/dipendenti – elenco dei dipendenti, senza hash.
+--     Atteso: 4 righe: Conti Sara, Esposito Paolo, Rossi Giulia, Verdi Luca
+SELECT utente_id, nome, cognome, email
 FROM utenti
-WHERE utente_id = 2;
+WHERE ruolo = 'Dipendente'
+ORDER BY cognome, nome;
+
+-- 3.2 GET /api/corsi?categoria=Informatica – catalogo filtrato per categoria.
+--     Atteso: 3 righe (corsi 3, 4, 7)
+SELECT corso_id, titolo, descrizione, categoria, durata_ore, obbligatorio, attivo
+FROM corsi
+WHERE categoria = 'Informatica'
+ORDER BY titolo;
+
+-- 3.3 GET /api/corsi?attivo=false – solo i corsi non attivi.   Atteso: 1 riga (corso 7)
+SELECT corso_id, titolo, categoria, attivo
+FROM corsi
+WHERE attivo = false
+ORDER BY titolo;
+
+-- 3.4 GET /api/corsi/1 – dettaglio di un corso.   Atteso: 1 riga, "Sicurezza sul lavoro – formazione generale"
+SELECT corso_id, titolo, descrizione, categoria, durata_ore, obbligatorio, attivo
+FROM corsi
+WHERE corso_id = 1;
+
+-- 3.5 GET /api/assegnazioni-corsi come Dipendente Giulia Rossi (id 3): solo le sue,
+--     con i dati del corso e lo stato effettivo, in ordine di scadenza.
+--     Atteso: 6 righe (assegnazioni 1, 2, 3, 4, 5, 6); la 3 risulta Scaduto
+SELECT a.assegnazione_id, c.titolo, c.categoria, c.durata_ore,
+       a.data_assegnazione, a.data_scadenza,
+       CASE
+           WHEN a.stato = 'Assegnato' AND a.data_scadenza < CURRENT_DATE THEN 'Scaduto'
+           ELSE a.stato
+       END AS stato,
+       a.data_completamento
+FROM assegnazioni_corsi a
+JOIN corsi c ON c.corso_id = a.corso_id
+WHERE a.dipendente_id = 3
+ORDER BY a.data_scadenza, a.assegnazione_id;
+
+-- 3.6 Filtro per stato effettivo "Scaduto" (Giulia).   Atteso: 1 riga (assegnazione 3, Excel avanzato)
+SELECT a.assegnazione_id, c.titolo, a.data_scadenza
+FROM assegnazioni_corsi a
+JOIN corsi c ON c.corso_id = a.corso_id
+WHERE a.dipendente_id = 3
+  AND a.stato = 'Assegnato' AND a.data_scadenza < CURRENT_DATE;
+
+-- 3.7 Filtro per stato "Assegnato" effettivo (da fare, non scaduto), per tutti.
+--     Atteso: 5 righe (assegnazioni 4, 6, 11, 14, 15)
+SELECT a.assegnazione_id, a.dipendente_id, a.data_scadenza
+FROM assegnazioni_corsi a
+WHERE a.stato = 'Assegnato' AND a.data_scadenza >= CURRENT_DATE
+ORDER BY a.assegnazione_id;
+
+-- 3.8 GET /api/assegnazioni-corsi?categoria=Sicurezza come Referente (tutte).
+--     Atteso: 5 righe (assegnazioni 1, 6, 7, 11, 13)
+SELECT a.assegnazione_id, u.cognome, u.nome, c.titolo, a.stato
+FROM assegnazioni_corsi a
+JOIN corsi c  ON c.corso_id  = a.corso_id
+JOIN utenti u ON u.utente_id = a.dipendente_id
+WHERE c.categoria = 'Sicurezza'
+ORDER BY a.assegnazione_id;
+
+-- 3.9 Filtri per corso e per dipendente (Referente): corso 4, dipendente 4 (Luca Verdi).
+--     Atteso: corso_id = 4 → 3 righe (2, 8, 16); dipendente_id = 4 → 6 righe (7-12)
+SELECT a.assegnazione_id FROM assegnazioni_corsi a WHERE a.corso_id = 4 ORDER BY a.assegnazione_id;
+SELECT a.assegnazione_id FROM assegnazioni_corsi a WHERE a.dipendente_id = 4 ORDER BY a.assegnazione_id;
+
+-- 3.10 Filtro per scadenza (scadenza_entro=2026-12-31) per Sara Conti (id 5).
+--      Atteso: 4 righe (13, 16, 18 al 31/10; 14 al 31/12)
+SELECT a.assegnazione_id, a.data_scadenza
+FROM assegnazioni_corsi a
+WHERE a.dipendente_id = 5 AND a.data_scadenza <= '2026-12-31'
+ORDER BY a.data_scadenza, a.assegnazione_id;
+
+-- 3.11 GET /api/assegnazioni-corsi/3 – dettaglio con i dati del corso e del dipendente.
+--      L'API poi confronta dipendente_id con l'id del token (3 = Giulia: sua; altri dipendenti: 403).
+--      Atteso: 1 riga, Excel avanzato, Giulia Rossi, dipendente_id 3, Scaduto
+SELECT a.assegnazione_id, a.dipendente_id, u.nome, u.cognome,
+       c.corso_id, c.titolo, c.descrizione, c.categoria, c.durata_ore, c.obbligatorio,
+       a.data_assegnazione, a.data_scadenza,
+       CASE
+           WHEN a.stato = 'Assegnato' AND a.data_scadenza < CURRENT_DATE THEN 'Scaduto'
+           ELSE a.stato
+       END AS stato,
+       a.data_completamento
+FROM assegnazioni_corsi a
+JOIN corsi c  ON c.corso_id  = a.corso_id
+JOIN utenti u ON u.utente_id = a.dipendente_id
+WHERE a.assegnazione_id = 3;
+
+-- 3.12 DELETE /api/corsi/:id – il corso ha assegnazioni collegate?
+--      Atteso: corso 7 → 2 (risposta 409); corso 8 → 0 (si può eliminare)
+SELECT count(*) AS collegate FROM assegnazioni_corsi WHERE corso_id = 7;
+SELECT count(*) AS collegate FROM assegnazioni_corsi WHERE corso_id = 8;
+
+-- 3.13 Base del requisito avanzato (GET /api/statistiche/academy), con le proposte dell'analisi:
+--      mese della data di assegnazione, annullate escluse, percentuale con 2 decimali.
+--      Le decisioni definitive si prendono con /avanzato.
+--      Atteso: 7 righe
+--        2026-09 Informatica 3 2 66.67 | 2026-09 Sicurezza 3 2 66.67 | 2026-10 Informatica 3 2 66.67
+--        2026-10 Soft skill 1 0 0.00   | 2026-11 Compliance 2 1 50.00 | 2026-12 Informatica 1 0 0.00
+--        2026-12 Sicurezza 2 0 0.00
+SELECT to_char(a.data_assegnazione, 'YYYY-MM') AS mese,
+       c.categoria,
+       count(*) AS numero_assegnazioni,
+       sum(CASE WHEN a.stato = 'Completato' THEN 1 ELSE 0 END) AS numero_completamenti,
+       round(100.0 * sum(CASE WHEN a.stato = 'Completato' THEN 1 ELSE 0 END) / count(*), 2)
+           AS percentuale_completamento
+FROM assegnazioni_corsi a
+JOIN corsi c ON c.corso_id = a.corso_id
+WHERE a.stato <> 'Annullato'
+GROUP BY mese, c.categoria
+ORDER BY mese, c.categoria;
+
+-- 3.14 Stessa query con i filtri dell'esempio della traccia: mese=2026-09, categoria=Sicurezza.
+--      Atteso: 1 riga: 2026-09 Sicurezza 3 2 66.67
+SELECT to_char(a.data_assegnazione, 'YYYY-MM') AS mese,
+       c.categoria,
+       count(*) AS numero_assegnazioni,
+       sum(CASE WHEN a.stato = 'Completato' THEN 1 ELSE 0 END) AS numero_completamenti,
+       round(100.0 * sum(CASE WHEN a.stato = 'Completato' THEN 1 ELSE 0 END) / count(*), 2)
+           AS percentuale_completamento
+FROM assegnazioni_corsi a
+JOIN corsi c ON c.corso_id = a.corso_id
+WHERE a.stato <> 'Annullato'
+  AND to_char(a.data_assegnazione, 'YYYY-MM') = '2026-09'
+  AND c.categoria = 'Sicurezza'
+GROUP BY mese, c.categoria
+ORDER BY mese, c.categoria;
+
+
+-- =====================================================================
+-- 4. VINCOLI: ogni comando qui sotto DEVE FALLIRE.
+--    Ognuno sta in BEGIN ... ROLLBACK: il database resta pulito.
+--    (Dopo l'errore la transazione è "interrotta": ROLLBACK la chiude.)
+-- =====================================================================
+
+-- 4.1 CHECK ruolo: ruolo non previsto.   Atteso: ERRORE violates check constraint "utenti_ruolo_check"
+BEGIN;
+INSERT INTO utenti (nome, cognome, email, password_hash, ruolo)
+VALUES ('Mario', 'Neri', 'mario.neri@azienda.it', 'x', 'Amministratore');
+ROLLBACK;
+
+-- 4.2 UNIQUE email: email già usata.   Atteso: ERRORE duplicate key "utenti_email_key"
+BEGIN;
+INSERT INTO utenti (nome, cognome, email, password_hash)
+VALUES ('Laura', 'Copia', 'referente.laura@azienda.it', 'x');
+ROLLBACK;
+
+-- 4.3 CHECK email: senza @.   Atteso: ERRORE "utenti_email_check"
+BEGIN;
+INSERT INTO utenti (nome, cognome, email, password_hash)
+VALUES ('Mario', 'Neri', 'mario.neri.azienda.it', 'x');
+ROLLBACK;
+
+-- 4.4 CHECK nome non vuoto.   Atteso: ERRORE "utenti_nome_check"
+BEGIN;
+INSERT INTO utenti (nome, cognome, email, password_hash)
+VALUES ('   ', 'Neri', 'mario.neri@azienda.it', 'x');
+ROLLBACK;
+
+-- 4.5 CHECK titolo non vuoto.   Atteso: ERRORE "corsi_titolo_check"
+BEGIN;
+INSERT INTO corsi (titolo, categoria, durata_ore) VALUES ('  ', 'Sicurezza', 4);
+ROLLBACK;
+
+-- 4.6 NOT NULL titolo.   Atteso: ERRORE null value in column "titolo"
+BEGIN;
+INSERT INTO corsi (categoria, durata_ore) VALUES ('Sicurezza', 4);
+ROLLBACK;
+
+-- 4.7 CHECK categoria non vuota.   Atteso: ERRORE "corsi_categoria_check"
+BEGIN;
+INSERT INTO corsi (titolo, categoria, durata_ore) VALUES ('Primo soccorso', '', 4);
+ROLLBACK;
+
+-- 4.8 CHECK durata > 0.   Atteso: ERRORE "corsi_durata_ore_check"
+BEGIN;
+INSERT INTO corsi (titolo, categoria, durata_ore) VALUES ('Primo soccorso', 'Sicurezza', 0);
+ROLLBACK;
+
+-- 4.9 CHECK stato: stato non previsto.   Atteso: ERRORE "assegnazioni_corsi_stato_check"
+BEGIN;
+INSERT INTO assegnazioni_corsi (corso_id, dipendente_id, data_assegnazione, data_scadenza, stato)
+VALUES (1, 6, '2026-12-01', '2026-12-31', 'In corso');
+ROLLBACK;
+
+-- 4.10 CHECK scadenza_dopo_assegnazione.   Atteso: ERRORE "scadenza_dopo_assegnazione"
+BEGIN;
+INSERT INTO assegnazioni_corsi (corso_id, dipendente_id, data_assegnazione, data_scadenza)
+VALUES (1, 6, '2026-12-01', '2026-11-30');
+ROLLBACK;
+
+-- 4.11 CHECK completamento_dopo_assegnazione.   Atteso: ERRORE "completamento_dopo_assegnazione"
+BEGIN;
+UPDATE assegnazioni_corsi
+SET stato = 'Completato', data_completamento = '2026-11-30'
+WHERE assegnazione_id = 6;   -- assegnata il 2026-12-01
+ROLLBACK;
+
+-- 4.12 CHECK completamento_solo_se_completato: Completato senza data.
+--      Atteso: ERRORE "completamento_solo_se_completato"
+BEGIN;
+UPDATE assegnazioni_corsi SET stato = 'Completato' WHERE assegnazione_id = 4;
+ROLLBACK;
+
+-- 4.13 CHECK completamento_solo_se_completato: data di completamento su un'assegnazione non Completata.
+--      Atteso: ERRORE "completamento_solo_se_completato"
+BEGIN;
+UPDATE assegnazioni_corsi SET data_completamento = '2026-12-05' WHERE assegnazione_id = 4;
+ROLLBACK;
+
+-- 4.14 FOREIGN KEY verso corsi: corso inesistente.   Atteso: ERRORE "assegnazioni_corso_fk"
+BEGIN;
+INSERT INTO assegnazioni_corsi (corso_id, dipendente_id, data_scadenza)
+VALUES (999, 6, '2027-01-31');
+ROLLBACK;
+
+-- 4.15 FOREIGN KEY verso utenti: dipendente inesistente.   Atteso: ERRORE "assegnazioni_dipendente_fk"
+BEGIN;
+INSERT INTO assegnazioni_corsi (corso_id, dipendente_id, data_scadenza)
+VALUES (1, 999, '2027-01-31');
+ROLLBACK;
+
+-- 4.16 ON DELETE RESTRICT: eliminare un corso con assegnazioni.   Atteso: ERRORE "assegnazioni_corso_fk"
+BEGIN;
+DELETE FROM corsi WHERE corso_id = 1;
+ROLLBACK;
+
+-- 4.17 ON DELETE RESTRICT: eliminare un dipendente con assegnazioni.   Atteso: ERRORE "assegnazioni_dipendente_fk"
+BEGIN;
+DELETE FROM utenti WHERE utente_id = 3;
+ROLLBACK;

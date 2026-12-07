@@ -147,15 +147,15 @@ function autentica(req, res, next) {
 // Il ruolo viene letto dal token: se cambia nel database, vale dal login successivo.
 //
 // DA ADATTARE ALLA TRACCIA: copia questa funzione per ogni ruolo che serve
-// (es. soloResponsabili e soloDipendenti) e cambia nome e testo del ruolo.
-// Uso: app.delete('/api/qualcosa/:id', autentica, soloResponsabili, async function (req, res) { ... });
-function soloResponsabili(req, res, next) {
+// (es. soloReferenti e soloDipendenti) e cambia nome e testo del ruolo.
+// Uso: app.delete('/api/qualcosa/:id', autentica, soloReferenti, async function (req, res) { ... });
+function soloReferenti(req, res, next) {
   if (req.utente === undefined) {
-    // Succede solo se ci si dimentica di mettere autentica prima di soloResponsabili.
+    // Succede solo se ci si dimentica di mettere autentica prima di soloReferenti.
     res.set('WWW-Authenticate', 'Bearer');
     return res.status(401).json({ errore: 'Token mancante' });
   }
-  if (req.utente.ruolo !== 'Responsabile') {
+  if (req.utente.ruolo !== 'Referente') {
     return res.status(403).json({ errore: 'Operazione non consentita per il tuo ruolo' });
   }
   next();
@@ -391,7 +391,7 @@ app.get('/api/utenti/me', autentica, async function (req, res) {
 
 // Ordine dei controlli in ogni rotta:
 //   400 dati non validi → 404 non esiste → 403 non è tua / ruolo sbagliato → 409 lo stato non lo permette
-// Funzioni pronte: autentica, soloResponsabili (da copiare per ogni ruolo), leggiCorpo(req),
+// Funzioni pronte: autentica, soloReferenti (da copiare per ogni ruolo), leggiCorpo(req),
 // leggiId(testo), dataValida(testo), formattaUtente(riga).
 // Stile: async function (req, res) { ... }, risultato.rows (non { rows }), + al posto di ${...}.
 

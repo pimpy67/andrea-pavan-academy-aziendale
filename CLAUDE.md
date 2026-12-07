@@ -8,7 +8,7 @@ Rispondi sempre in **italiano**.
 Piattaforma interna per i percorsi formativi dei dipendenti. Nome nel frontend (`NOME_APP`): **Academy aziendale**.
 
 - **Regola generale:** si rispetta la traccia **alla lettera**. Non si aggiunge nulla che non chieda (nemmeno come miglioria) e non si toglie nulla di ciò che chiede.
-- **Ruoli** (colonna `utenti.ruolo`): `'Dipendente'` (default, è il ruolo di chi si registra) e `'Referente'` (nelle pagine "Referente Academy", esiste solo nel seed). Middleware: `soloReferenti` e `soloDipendenti`, copiati da `soloResponsabili`.
+- **Ruoli** (colonna `utenti.ruolo`): `'Dipendente'` (default, è il ruolo di chi si registra) e `'Referente'` (nelle pagine "Referente Academy", esiste solo nel seed). Middleware: `soloReferenti` (c'è già, era `soloResponsabili` dello scheletro) e `soloDipendenti` (da copiare da `soloReferenti` quando serve).
 - **Tabelle:** `utenti`, `corsi` (titolo, descrizione, categoria come testo, durata_ore intero > 0, obbligatorio, attivo), `assegnazioni_corsi` (corso_id, dipendente_id, data_assegnazione, data_scadenza, stato, data_completamento).
 - **Stati dell'assegnazione:** `Assegnato`, `Completato`, `Scaduto`, `Annullato`. Nel database si scrivono solo Assegnato, Completato e Annullato; **Scaduto si calcola in lettura** (Assegnato con `data_scadenza` < oggi).
 - **Regole della traccia (sempre nel backend, non solo nel frontend):**
@@ -40,11 +40,11 @@ Il metodo d'esame (fasi, tempi, prompt, checklist) è in `docs/metodo/dispensa-e
 
 - `logChiamate` (prima di `express.json()`): una riga per chiamata con data, metodo, percorso, stato, durata e utente; mai query string, corpo o header.
 - `autentica`: legge `Authorization: Bearer`, verifica il token (solo HS256), imposta `req.utente = { id, ruolo }`; altrimenti 401 ("Token mancante" / "Token scaduto" / "Token non valido").
-- `soloResponsabili`: dopo `autentica`; 403 se il ruolo non è "Responsabile". Per ogni altro ruolo si copia e si cambia il nome (es. `soloResponsabili`), senza funzioni che restituiscono funzioni.
+- `soloReferenti` (nello scheletro si chiamava `soloResponsabili`): dopo `autentica`; 403 se il ruolo non è "Referente". Per ogni altro ruolo si copia e si cambia il nome (es. `soloDipendenti`), senza funzioni che restituiscono funzioni.
 - `leggiId(testo)`: intero da 1 a 2147483647, altrimenti `null` (→ 400). `dataValida(testo)`: data esistente `AAAA-MM-GG`.
 - `GET /api/salute`, `POST /api/utenti/register` (ruolo mai dal client; email controllata con `lower()` → 409; password 8-72 byte), `POST /api/utenti/login` (`lower(email) = lower($1)`, 401 "Credenziali non valide", payload JWT `{ sub, ruolo }`), `GET /api/utenti/me`.
 - 404 "Rotta non trovata" e gestore 500 (registra solo codice e messaggio, mai il `detail` di PostgreSQL).
-- Tabella `utenti`: `utente_id`, `nome`, `cognome`, `email`, `password_hash`, `ruolo` (**da adattare**: oggi `Dipendente` | `Responsabile`, default `Dipendente`), `data_creazione`. Seed: Responsabile Uno (`responsabile.uno@azienda.it`) e Dipendente Uno (`dipendente.uno@azienda.it`), password `Password123!`.
+- Tabella `utenti`: `utente_id`, `nome`, `cognome`, `email`, `password_hash`, `ruolo` (`Dipendente` | `Referente`, default `Dipendente`), `data_creazione`. Altre tabelle: `corsi`, `assegnazioni_corsi` (dettagli in `docs/modello-dati.md`). Seed: Referenti `referente.laura@` e `referente.marco@azienda.it`; Dipendenti `dipendente.giulia@`, `dipendente.luca@`, `dipendente.sara@`, `dipendente.paolo@azienda.it` (Paolo senza assegnazioni); password `Password123!`.
 
 ## Regole di lavoro
 
@@ -59,7 +59,7 @@ Il metodo d'esame (fasi, tempi, prompt, checklist) è in `docs/metodo/dispensa-e
 - Se trovi problemi fuori dal compito, segnalali senza correggerli.
 - Usa solo ciò che è stato fatto a lezione. Niente `CREATE INDEX` nello schema; va bene che l'app non sia perfetta.
 - Frontend: HTML + CSS + JavaScript puro (niente React né altri framework), token in `localStorage`, tolto al logout e sul 401.
-- **Stile esplicito, senza scorciatoie di sintassi** (backend e frontend): regole in `docs/metodo/regole-stile-codice.md`. Niente `??`, `?.`, ternari, destrutturazione, `...` (rest e spread), funzioni freccia, funzioni che restituiscono funzioni, `${...}` nelle stringhe, proprietà abbreviate (`{ errore }`). Ogni decisione è un `if`, ogni funzione ha un nome. Prima del commit: `node --check` e il grep indicato in quel file. Il codice già presente nello scheletro è già scritto così: `api/server.js` (`soloResponsabili`, da copiare per ogni ruolo, e `leggiCorpo`) e `frontend/js/` (`proteggiPagina(ruoloAmmesso)` con un ruolo solo, oppure `proteggiPagina()` per "basta essere collegati"; `chiamaApi(percorso, opzioni)`; `mostraMessaggio` con il tipo facoltativo controllato da un `if`).
+- **Stile esplicito, senza scorciatoie di sintassi** (backend e frontend): regole in `docs/metodo/regole-stile-codice.md`. Niente `??`, `?.`, ternari, destrutturazione, `...` (rest e spread), funzioni freccia, funzioni che restituiscono funzioni, `${...}` nelle stringhe, proprietà abbreviate (`{ errore }`). Ogni decisione è un `if`, ogni funzione ha un nome. Prima del commit: `node --check` e il grep indicato in quel file. Il codice già presente nello scheletro è già scritto così: `api/server.js` (`soloReferenti`, da copiare per ogni ruolo, e `leggiCorpo`) e `frontend/js/` (`proteggiPagina(ruoloAmmesso)` con un ruolo solo, oppure `proteggiPagina()` per "basta essere collegati"; `chiamaApi(percorso, opzioni)`; `mostraMessaggio` con il tipo facoltativo controllato da un `if`).
 - Non fare commit se l'utente non lo chiede, tranne quando lo prevede un comando personalizzato.
 
 ## Come lavorare con l'utente

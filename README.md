@@ -23,15 +23,15 @@ Tutto il resto (modello dei dati, endpoint, pagine, requisito avanzato) è stato
 ├── CLAUDE.md              regole di lavoro per Claude Code
 ├── .claude/commands/      comandi personalizzati (/avvio, /analisi, /database, /endpoint, /pagina, ...)
 ├── api/
-│   ├── server.js          API Express: log, autentica, soloResponsabili, registrazione, login, /utenti/me
+│   ├── server.js          API Express: log, autentica, soloReferenti, registrazione, login, /utenti/me
 │   ├── package.json
 │   ├── .env.example       da copiare in .env
 │   └── mock/
 │       └── mock.http      richieste di prova per l'estensione REST Client
 ├── db/
-│   ├── schema.sql         creazione delle tabelle (per ora solo utenti)
-│   ├── seed.sql           dati di test
-│   ├── query-verifica.sql query provate in pgAdmin prima di portarle nell'API
+│   ├── schema.sql         tabelle utenti, corsi, assegnazioni_corsi (spiegate in docs/modello-dati.md)
+│   ├── seed.sql           dati di test: 6 utenti, 8 corsi, 18 assegnazioni
+│   ├── query-verifica.sql query provate in pgAdmin prima di portarle nell'API, e prove dei vincoli
 │   └── pgadmin/
 │       └── servers.json   connessione al database già configurata in pgAdmin
 ├── frontend/              HTML + CSS + JavaScript puro, servito da Express (http://localhost:3000)
@@ -63,7 +63,20 @@ npm run dev                     # API su http://localhost:3000
 
 Prova: `GET http://localhost:3000/api/salute` deve rispondere `{"database":"raggiungibile"}`. Poi apri `api/mock/mock.http` e prova il login.
 
-Utenti di test (password `Password123!`): `responsabile.uno@azienda.it` (Responsabile), `dipendente.uno@azienda.it` (Dipendente).
+## Utenti di prova
+
+Password di tutti: `Password123!`
+
+| Email | Ruolo | Note |
+|---|---|---|
+| `referente.laura@azienda.it` | Referente | Laura Bianchi: gestisce corsi, assegnazioni e statistiche |
+| `referente.marco@azienda.it` | Referente | Marco Ferri: secondo referente |
+| `dipendente.giulia@azienda.it` | Dipendente | Giulia Rossi: 6 assegnazioni (2 completate, 1 scaduta, 2 da fare, 1 annullata) |
+| `dipendente.luca@azienda.it` | Dipendente | Luca Verdi: 6 assegnazioni (4 completate, 1 scaduta, 1 da fare), una su un corso ora non attivo |
+| `dipendente.sara@azienda.it` | Dipendente | Sara Conti: 6 assegnazioni, una completata dopo la scadenza, 2 annullate |
+| `dipendente.paolo@azienda.it` | Dipendente | Paolo Esposito: nessuna assegnazione (elenco vuoto) |
+
+Chi si registra da `registrazione.html` diventa sempre Dipendente: i Referenti esistono solo nei dati di prova.
 
 ## Stato del progetto
 
@@ -73,6 +86,7 @@ Utenti di test (password `Password123!`): `responsabile.uno@azienda.it` (Respons
 | `POST /api/utenti/register` | ✅ |
 | `POST /api/utenti/login` | ✅ |
 | `GET /api/utenti/me` | ✅ |
+| Database: `utenti`, `corsi`, `assegnazioni_corsi`, dati di prova, query di verifica | ✅ |
 | Endpoint della traccia | da fare (`/piano api`, poi `/endpoint`) |
 | Frontend: login, registrazione, menu, `home.html` di esempio | ✅ (da adattare ai ruoli della traccia) |
 | Pagine della traccia | da fare (`/piano frontend`, poi `/pagina`) |

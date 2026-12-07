@@ -1,6 +1,6 @@
-# Richieste di prova per l'API, da eseguire con l'estensione REST Client di VS Code.
+# Richieste di prova per l'API dell'Academy aziendale, da eseguire con l'estensione REST Client di VS Code.
 # Clicca su "Send Request" sopra ogni richiesta per inviarla.
-# Prima avvia il database (docker compose up -d) e l'API (cd api && npm run dev).
+# Prima avvia il database (docker compose up -d) e l'API (cd api, poi npm run dev).
 #
 # Regola di REST Client: tutte le variabili stanno qui in testa. Tutto ciò che sta
 # tra il corpo di una richiesta e il "###" successivo verrebbe spedito nel corpo.
@@ -9,44 +9,70 @@
 
 # Credenziali dei dati di test (db/seed.sql): password uguale per tutti
 @password = Password123!
-@email = dipendente.uno@azienda.it
-@emailResponsabile = responsabile.uno@azienda.it
+@emailReferente = referente.laura@azienda.it
+@emailDipendente = dipendente.giulia@azienda.it
 
-# Token: esegui prima "Login" e "Login amministratore".
-# Le API autenticate lo ricevono nell'header:  Authorization: Bearer {{token}}
-@token = {{login.response.body.token}}
-@tokenResponsabile = {{loginResponsabile.response.body.token}}
+# Token: esegui prima "Login Referente" e "Login Dipendente".
+# Le API autenticate lo ricevono nell'header:  Authorization: Bearer {{tokenReferente}}
+@tokenReferente = {{loginReferente.response.body.token}}
+@tokenDipendente = {{loginDipendente.response.body.token}}
 
 ### Salute: l'API risponde e raggiunge il database
 # Risposta attesa: 200 {"database":"raggiungibile"}
 GET {{baseUrl}}/salute
 Accept: application/json
 
-### Registrazione: nuovo utente con il ruolo di DEFAULT
+### Registrazione: nuovo utente, il ruolo lo mette il database (Dipendente)
 # {{$timestamp}} cambia a ogni invio, così l'email è sempre nuova.
-# Risposta attesa: 201 { id, nome, cognome, email, ruolo }
+# Risposta attesa: 201 { id, nome, cognome, email, ruolo: "Dipendente" }
 POST {{baseUrl}}/utenti/register
 Content-Type: application/json
 
 {
   "nome": "Anna",
   "cognome": "Gallo",
-  "email": "anna.gallo.{{$timestamp}}@azienda.it",
+  "email": "dipendente.anna.{{$timestamp}}@azienda.it",
   "password": "Password123!"
 }
 
-### Registrazione con un'email già usata (maiuscole diverse) -> 409
+### Registrazione che prova a scegliersi il ruolo: il campo "ruolo" viene ignorato
+# Risposta attesa: 201 con ruolo "Dipendente" (mai "Referente")
 POST {{baseUrl}}/utenti/register
 Content-Type: application/json
 
 {
-  "nome": "Dipendente",
+  "nome": "Furbo",
+  "cognome": "Bianchi",
+  "email": "dipendente.furbo.{{$timestamp}}@azienda.it",
+  "password": "Password123!",
+  "ruolo": "Referente"
+}
+
+### Registrazione con un'email già usata (maiuscole diverse)
+# Risposta attesa: 409 "Email già registrata"
+POST {{baseUrl}}/utenti/register
+Content-Type: application/json
+
+{
+  "nome": "Giulia",
   "cognome": "Rossi",
-  "email": "Dipendente.Uno@azienda.it",
+  "email": "Dipendente.Giulia@azienda.it",
   "password": "Password123!"
 }
 
-### Registrazione con password corta -> 400
+### Registrazione con campi mancanti (niente email)
+# Risposta attesa: 400 "Nome, cognome, email e password sono obbligatori"
+POST {{baseUrl}}/utenti/register
+Content-Type: application/json
+
+{
+  "nome": "Anna",
+  "cognome": "Gallo",
+  "password": "Password123!"
+}
+
+### Registrazione con password vuota
+# Risposta attesa: 400 "La password deve avere almeno 8 caratteri"
 POST {{baseUrl}}/utenti/register
 Content-Type: application/json
 
@@ -54,49 +80,70 @@ Content-Type: application/json
   "nome": "Anna",
   "cognome": "Gallo",
   "email": "anna.gallo@azienda.it",
-  "password": "corta"
+  "password": ""
 }
 
-### Login
-# Risposta attesa: 200 { token, utente: { id, email, ruolo } }
-# @name login
+### Login Referente (Laura Bianchi)
+# Risposta attesa: 200 { token, utente: { id: 1, email, ruolo: "Referente" } }
+# @name loginReferente
 POST {{baseUrl}}/utenti/login
 Content-Type: application/json
 
 {
-  "email": "{{email}}",
+  "email": "{{emailReferente}}",
   "password": "{{password}}"
 }
 
-### Login amministratore
-# @name loginResponsabile
+### Login Dipendente (Giulia Rossi)
+# Risposta attesa: 200 { token, utente: { id: 3, email, ruolo: "Dipendente" } }
+# @name loginDipendente
 POST {{baseUrl}}/utenti/login
 Content-Type: application/json
 
 {
-  "email": "{{emailResponsabile}}",
+  "email": "{{emailDipendente}}",
   "password": "{{password}}"
 }
 
-### Login con password sbagliata -> 401 "Credenziali non valide"
+### Login con password sbagliata
+# Risposta attesa: 401 "Credenziali non valide"
 POST {{baseUrl}}/utenti/login
 Content-Type: application/json
 
 {
-  "email": "{{email}}",
+  "email": "{{emailDipendente}}",
   "password": "sbagliata"
 }
 
-### Utente collegato -> 200 { id, nome, cognome, email, ruolo }
-GET {{baseUrl}}/utenti/me
-Authorization: Bearer {{token}}
+### Login con email inesistente
+# Risposta attesa: 401 "Credenziali non valide" (stesso messaggio: non si rivela quali email esistono)
+POST {{baseUrl}}/utenti/login
+Content-Type: application/json
 
-### Utente collegato senza token -> 401 "Token mancante"
+{
+  "email": "nessuno@azienda.it",
+  "password": "{{password}}"
+}
+
+### Utente collegato come Referente
+# Risposta attesa: 200 { id: 1, nome: "Laura", cognome: "Bianchi", email, ruolo: "Referente" }
+GET {{baseUrl}}/utenti/me
+Authorization: Bearer {{tokenReferente}}
+
+### Utente collegato come Dipendente
+# Risposta attesa: 200 { id: 3, nome: "Giulia", cognome: "Rossi", email, ruolo: "Dipendente" }
+GET {{baseUrl}}/utenti/me
+Authorization: Bearer {{tokenDipendente}}
+
+### Utente collegato senza token
+# Risposta attesa: 401 "Token mancante"
 GET {{baseUrl}}/utenti/me
 
-### Utente collegato con token falso -> 401 "Token non valido"
+### Utente collegato con token falso
+# Risposta attesa: 401 "Token non valido"
 GET {{baseUrl}}/utenti/me
 Authorization: Bearer token.falso.davvero
 
-### Rotta inesistente -> 404 "Rotta non trovata"
+### Rotta inesistente
+# Risposta attesa: 404 "Rotta non trovata"
 GET {{baseUrl}}/non-esiste
