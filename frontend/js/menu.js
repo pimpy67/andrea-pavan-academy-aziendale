@@ -1,0 +1,214 @@
+// =====================================================================
+// menu.js – menu uguale in tutte le pagine, controllo di login e ruolo,
+// funzioni per costruire tabelle, pulsanti e messaggi. Va caricato dopo api.js.
+// Ogni pagina ha in alto <nav id="menu" class="menu"></nav>: lo riempie questo file.
+// =====================================================================
+
+// DA ADATTARE alla traccia: il nome dell'app e le voci del menu per ogni ruolo.
+// I ruoli devono essere scritti esattamente come nella colonna ruolo della tabella utenti.
+const NOME_APP = "App d'esame";
+
+const VOCI_MENU = {
+  Dipendente: [
+    { testo: 'Home', indirizzo: 'home.html' },
+  ],
+  Responsabile: [
+    { testo: 'Home', indirizzo: 'home.html' },
+  ],
+  ospite: [
+    { testo: 'Accedi', indirizzo: 'login.html' },
+    { testo: 'Registrati', indirizzo: 'registrazione.html' },
+  ],
+};
+
+// DA ADATTARE: la pagina da aprire dopo il login, in base al ruolo
+// (es. una dashboard diversa per ogni ruolo, con un if per ruolo).
+function paginaIniziale(ruolo) {
+  return 'home.html';
+}
+
+// Da chiamare per prima cosa in ogni pagina protetta. Esempio:
+//   const utente = proteggiPagina('Responsabile');
+//   if (utente !== null) { ... }   // con null la pagina sta già cambiando
+// Senza ruolo (proteggiPagina()) basta essere collegati.
+// - nessuno collegato → login;
+// - ruolo diverso da ruoloAmmesso → la pagina iniziale del suo ruolo;
+// - altrimenti mostra il menu e restituisce l'utente { id, nome, cognome, email, ruolo }.
+// È solo comodità: la protezione vera la fa l'API (401 e 403).
+function proteggiPagina(ruoloAmmesso) {
+  const utente = leggiUtente();
+
+  if (leggiToken() === null || utente === null) {
+    location.replace('login.html');
+    return null;
+  }
+  // ruoloAmmesso è undefined quando si chiama proteggiPagina() senza niente tra le parentesi.
+  if (ruoloAmmesso !== undefined && utente.ruolo !== ruoloAmmesso) {
+    location.replace(paginaIniziale(utente.ruolo));
+    return null;
+  }
+
+  mostraMenu(utente);
+  return utente;
+}
+
+// Costruisce il menu dentro <nav id="menu">. Con utente = null mostra le voci per chi non è collegato.
+// Tutto con createElement e textContent: il nome dell'utente arriva dall'API e non deve
+// mai essere interpretato come HTML.
+function mostraMenu(utente) {
+  const nav = document.getElementById('menu');
+  nav.replaceChildren(); // svuota il menu, se c'era già qualcosa
+
+  // Il nome dell'app, a sinistra: porta alla pagina iniziale (o al login per chi non è collegato).
+  const marchio = document.createElement('a');
+  marchio.className = 'menu-marchio';
+  if (utente !== null) {
+    marchio.href = paginaIniziale(utente.ruolo);
+  } else {
+    marchio.href = 'login.html';
+  }
+  marchio.textContent = NOME_APP;
+  nav.append(marchio);
+
+  // Le voci: quelle del ruolo, oppure quelle per chi non è collegato.
+  let voci = VOCI_MENU.ospite;
+  if (utente !== null) {
+    voci = VOCI_MENU[utente.ruolo];
+    if (voci === undefined) {
+      voci = []; // ruolo non scritto in VOCI_MENU: nessuna voce
+    }
+  }
+
+  // Il nome del file della pagina aperta, es. 'home.html' (vuoto per "/", che è il login).
+  let paginaAttuale = location.pathname.split('/').pop();
+  if (paginaAttuale === '') {
+    paginaAttuale = 'login.html';
+  }
+
+  const elenco = document.createElement('ul');
+  elenco.className = 'menu-voci';
+
+  for (const voce of voci) {
+    const riga = document.createElement('li');
+    const collegamento = document.createElement('a');
+    collegamento.href = voce.indirizzo;
+    collegamento.textContent = voce.testo;
+    // aria-current evidenzia la voce della pagina aperta (e lo legge anche lo screen reader)
+    if (voce.indirizzo === paginaAttuale + location.hash ||
+        (voce.indirizzo === paginaAttuale && location.hash === '')) {
+      collegamento.setAttribute('aria-current', 'page');
+    }
+    riga.append(collegamento);
+    elenco.append(riga);
+  }
+  nav.append(elenco);
+
+  // A destra: nome di chi è collegato e pulsante Esci.
+  if (utente !== null) {
+    const zonaUtente = document.createElement('div');
+    zonaUtente.className = 'menu-utente';
+
+    const nome = document.createElement('span');
+    nome.textContent = utente.nome + ' ' + utente.cognome + ' (' + utente.ruolo + ')';
+
+    const esci = document.createElement('button');
+    esci.type = 'button';
+    esci.className = 'pulsante pulsante-secondario';
+    esci.textContent = 'Esci';
+    esci.addEventListener('click', esciDallApp);
+
+    zonaUtente.append(nome, esci);
+    nav.append(zonaUtente);
+  }
+
+  nav.append(creaPulsanteTema());
+}
+
+// Logout: si dimenticano token e utente e si torna al login.
+function esciDallApp() {
+  cancellaSessione();
+  location.href = 'login.html';
+}
+
+// Tema chiaro/scuro. Il tema è un attributo su <html> (data-tema="scuro"), e il browser
+// ricorda la scelta in localStorage. All'avvio lo applica la riga nello <head> di ogni pagina.
+// I colori dei due temi sono le variabili di :root e :root[data-tema='scuro'] in stile.css.
+const CHIAVE_TEMA = 'tema';
+
+// Il testo del pulsante dice il tema a cui si passa con un clic.
+function testoPulsanteTema() {
+  if (document.documentElement.dataset.tema === 'scuro') {
+    return 'Tema chiaro';
+  }
+  return 'Tema scuro';
+}
+
+// Clic sul pulsante del tema: passa all'altro tema e lo ricorda.
+function cambiaTema(evento) {
+  let nuovo = 'scuro';
+  if (document.documentElement.dataset.tema === 'scuro') {
+    nuovo = ''; // dal tema scuro si torna a quello chiaro (nessun attributo)
+  }
+  document.documentElement.dataset.tema = nuovo;
+  localStorage.setItem(CHIAVE_TEMA, nuovo);
+  evento.currentTarget.textContent = testoPulsanteTema(); // currentTarget è il pulsante cliccato
+}
+
+function creaPulsanteTema() {
+  const pulsante = document.createElement('button');
+  pulsante.type = 'button';
+  pulsante.className = 'pulsante pulsante-secondario menu-tema';
+  pulsante.textContent = testoPulsanteTema();
+  pulsante.addEventListener('click', cambiaTema);
+  return pulsante;
+}
+
+// Crea una cella <td> per le tabelle "a schede" (classe tabella-schede in stile.css).
+// L'etichetta è il nome della colonna: sul telefono compare davanti al valore.
+// contenuto: un testo (messo con textContent, mai interpretato come HTML)
+// oppure un elemento già costruito (etichetta di stato, pulsanti).
+function creaCella(etichetta, contenuto) {
+  const cella = document.createElement('td');
+  cella.dataset.etichetta = etichetta;
+  if (typeof contenuto === 'string') {
+    cella.textContent = contenuto;
+  } else {
+    cella.append(contenuto);
+  }
+  return cella;
+}
+
+// Crea un pulsante. classe: 'pulsante-secondario', 'pulsante-successo', 'pulsante-pericolo' o '' (blu).
+// alClic: la funzione da chiamare quando si clicca.
+function creaPulsante(testo, classe, alClic) {
+  const pulsante = document.createElement('button');
+  pulsante.type = 'button';
+  pulsante.className = 'pulsante';
+  if (classe !== '') {
+    pulsante.className = 'pulsante ' + classe;
+  }
+  pulsante.textContent = testo;
+  pulsante.addEventListener('click', alClic);
+  return pulsante;
+}
+
+// Crea l'etichetta colorata di uno stato: 'In attesa' → <span class="stato stato-in-attesa">In attesa</span>.
+// Le classi stato-... sono in stile.css: vanno adattate agli stati della traccia.
+function creaEtichettaStato(stato) {
+  const etichetta = document.createElement('span');
+  etichetta.className = 'stato stato-' + stato.toLowerCase().replaceAll(' ', '-');
+  etichetta.textContent = stato;
+  return etichetta;
+}
+
+// Mostra un messaggio in un elemento della pagina (di solito <p id="messaggio">).
+// tipo: 'errore', 'successo' oppure 'info' (es. "Caricamento..."); se manca vale 'info'.
+// Con testo vuoto il messaggio sparisce.
+function mostraMessaggio(elemento, testo, tipo) {
+  if (tipo === undefined) {
+    tipo = 'info';
+  }
+  elemento.textContent = testo;
+  elemento.className = 'messaggio messaggio-' + tipo;
+  elemento.hidden = (testo === '');
+}

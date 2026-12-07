@@ -1,0 +1,78 @@
+# App d'esame – scheletro
+
+Scheletro di partenza per l'esame di Stato ITS: un'app web full stack con PostgreSQL, API Express e frontend CSR in HTML + CSS + JavaScript puro.
+Contiene solo la parte che non dipende dalla traccia (registrazione, login, token, ruoli). Il resto si aggiunge con i comandi personalizzati di Claude Code.
+
+> **All'esame:** segui il Passo 0 di `docs/metodo/scaletta-esame.md` (ZIP dello scheletro o clone, primo commit, repository nuovo, traccia in `traccia-esame.md`), poi apri Claude Code nella cartella e lancia `/avvio`. Il metodo completo è in `docs/metodo/dispensa-esame-con-claude.md`.
+
+## Punto di partenza
+
+Il progetto parte da uno **scheletro preparato prima dell'esame** dallo studente, che non dipende dalla traccia:
+- Docker con PostgreSQL e pgAdmin;
+- API Express con log delle chiamate, registrazione, login con JWT, controllo dei ruoli, `/utenti/me` e rotta di salute;
+- la base del frontend: login, registrazione, menu in base al ruolo, chiamate all'API con il token, stile comune con tema chiaro/scuro (pulsante nel menu, colori solo come variabili di `stile.css`);
+- comandi personalizzati di Claude Code (`.claude/commands/`) e il metodo di lavoro (`docs/metodo/`).
+
+Tutto il resto (modello dei dati, endpoint, pagine, requisito avanzato) è stato fatto durante l'esame: lo mostrano i commit dopo il primo, "Punto di partenza".
+
+## Struttura
+
+```
+.
+├── docker-compose.yml     PostgreSQL + pgAdmin
+├── CLAUDE.md              regole di lavoro per Claude Code
+├── .claude/commands/      comandi personalizzati (/avvio, /analisi, /database, /endpoint, /pagina, ...)
+├── api/
+│   ├── server.js          API Express: log, autentica, soloResponsabili, registrazione, login, /utenti/me
+│   ├── package.json
+│   ├── .env.example       da copiare in .env
+│   └── mock/
+│       └── mock.http      richieste di prova per l'estensione REST Client
+├── db/
+│   ├── schema.sql         creazione delle tabelle (per ora solo utenti)
+│   ├── seed.sql           dati di test
+│   ├── query-verifica.sql query provate in pgAdmin prima di portarle nell'API
+│   └── pgadmin/
+│       └── servers.json   connessione al database già configurata in pgAdmin
+├── frontend/              HTML + CSS + JavaScript puro, servito da Express (http://localhost:3000)
+│   ├── login.html         pagina iniziale
+│   ├── registrazione.html
+│   ├── home.html          pagina protetta di esempio
+│   ├── css/stile.css      stile comune e responsive, tema chiaro e scuro (variabili)
+│   └── js/                api.js (chiamate con il token), menu.js (menu per ruolo), un file per pagina
+└── docs/                  indice in docs/README.md
+    ├── metodo/            come svolgere l'esame con Claude Code: fasi, tempi, comandi
+    └── spiegazioni/       da dove arriva l'input, perché ruoli e codici
+```
+
+## Requisiti
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+- Node.js 24
+- VS Code con l'estensione REST Client (`humao.rest-client`)
+
+## Avvio
+
+```bash
+docker compose up -d            # database e pgAdmin (http://localhost:5050)
+cd api
+cp .env.example .env            # poi metti in JWT_SECRET almeno 32 caratteri casuali
+npm install
+npm run dev                     # API su http://localhost:3000
+```
+
+Prova: `GET http://localhost:3000/api/salute` deve rispondere `{"database":"raggiungibile"}`. Poi apri `api/mock/mock.http` e prova il login.
+
+Utenti di test (password `Password123!`): `responsabile.uno@azienda.it` (Responsabile), `dipendente.uno@azienda.it` (Dipendente).
+
+## Stato del progetto
+
+| Endpoint | Stato |
+|---|---|
+| `GET /api/salute` | ✅ |
+| `POST /api/utenti/register` | ✅ |
+| `POST /api/utenti/login` | ✅ |
+| `GET /api/utenti/me` | ✅ |
+| Endpoint della traccia | da fare (`/piano api`, poi `/endpoint`) |
+| Frontend: login, registrazione, menu, `home.html` di esempio | ✅ (da adattare ai ruoli della traccia) |
+| Pagine della traccia | da fare (`/piano frontend`, poi `/pagina`) |

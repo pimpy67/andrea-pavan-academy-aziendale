@@ -1,0 +1,102 @@
+# Richieste di prova per l'API, da eseguire con l'estensione REST Client di VS Code.
+# Clicca su "Send Request" sopra ogni richiesta per inviarla.
+# Prima avvia il database (docker compose up -d) e l'API (cd api && npm run dev).
+#
+# Regola di REST Client: tutte le variabili stanno qui in testa. Tutto ciò che sta
+# tra il corpo di una richiesta e il "###" successivo verrebbe spedito nel corpo.
+
+@baseUrl = http://localhost:3000/api
+
+# Credenziali dei dati di test (db/seed.sql): password uguale per tutti
+@password = Password123!
+@email = dipendente.uno@azienda.it
+@emailResponsabile = responsabile.uno@azienda.it
+
+# Token: esegui prima "Login" e "Login amministratore".
+# Le API autenticate lo ricevono nell'header:  Authorization: Bearer {{token}}
+@token = {{login.response.body.token}}
+@tokenResponsabile = {{loginResponsabile.response.body.token}}
+
+### Salute: l'API risponde e raggiunge il database
+# Risposta attesa: 200 {"database":"raggiungibile"}
+GET {{baseUrl}}/salute
+Accept: application/json
+
+### Registrazione: nuovo utente con il ruolo di DEFAULT
+# {{$timestamp}} cambia a ogni invio, così l'email è sempre nuova.
+# Risposta attesa: 201 { id, nome, cognome, email, ruolo }
+POST {{baseUrl}}/utenti/register
+Content-Type: application/json
+
+{
+  "nome": "Anna",
+  "cognome": "Gallo",
+  "email": "anna.gallo.{{$timestamp}}@azienda.it",
+  "password": "Password123!"
+}
+
+### Registrazione con un'email già usata (maiuscole diverse) -> 409
+POST {{baseUrl}}/utenti/register
+Content-Type: application/json
+
+{
+  "nome": "Dipendente",
+  "cognome": "Rossi",
+  "email": "Dipendente.Uno@azienda.it",
+  "password": "Password123!"
+}
+
+### Registrazione con password corta -> 400
+POST {{baseUrl}}/utenti/register
+Content-Type: application/json
+
+{
+  "nome": "Anna",
+  "cognome": "Gallo",
+  "email": "anna.gallo@azienda.it",
+  "password": "corta"
+}
+
+### Login
+# Risposta attesa: 200 { token, utente: { id, email, ruolo } }
+# @name login
+POST {{baseUrl}}/utenti/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Login amministratore
+# @name loginResponsabile
+POST {{baseUrl}}/utenti/login
+Content-Type: application/json
+
+{
+  "email": "{{emailResponsabile}}",
+  "password": "{{password}}"
+}
+
+### Login con password sbagliata -> 401 "Credenziali non valide"
+POST {{baseUrl}}/utenti/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "sbagliata"
+}
+
+### Utente collegato -> 200 { id, nome, cognome, email, ruolo }
+GET {{baseUrl}}/utenti/me
+Authorization: Bearer {{token}}
+
+### Utente collegato senza token -> 401 "Token mancante"
+GET {{baseUrl}}/utenti/me
+
+### Utente collegato con token falso -> 401 "Token non valido"
+GET {{baseUrl}}/utenti/me
+Authorization: Bearer token.falso.davvero
+
+### Rotta inesistente -> 404 "Rotta non trovata"
+GET {{baseUrl}}/non-esiste

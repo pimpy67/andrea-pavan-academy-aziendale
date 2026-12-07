@@ -1,0 +1,437 @@
+/*
+ * API dell'app d'esame – SCHELETRO.
+ *
+ * Qui c'è solo la parte che non dipende dalla traccia:
+ *   connessione al database, log delle chiamate, autenticazione con JWT,
+ *   controllo dei ruoli, funzioni di supporto, salute, registrazione, login,
+ *   /utenti/me e gestione degli errori.
+ *
+ * Le rotte della traccia si aggiungono nella sezione "Rotte della traccia",
+ * una alla volta, con il comando /endpoint.
+ * Ordine fisso del file: import → configurazione → middleware → funzioni di supporto
+ * → rotte (percorsi fissi prima di quelli con :id) → 404 e 500 → listen.
+ *
+ * Stile esplicito, senza scorciatoie di sintassi (regole in docs/metodo/regole-stile-codice.md):
+ *   niente ??, ?., ternari, destrutturazione, ... (rest e spread), funzioni freccia,
+ *   funzioni che restituiscono funzioni, ${...} nelle stringhe. Ogni decisione è un if.
+ */
+
+import express from 'express';
+import bcrypt from 'bcryptjs'; // stessa API di 'bcrypt', ma in puro JavaScript: non richiede compilazione
+import pg from 'pg';
+import jwt from 'jsonwebtoken';
+
+// Le colonne DATE (codice 1082 in PostgreSQL) restano testo 'AAAA-MM-GG'.
+// Senza questa funzione pg le trasforma in Date e nel JSON diventano il giorno prima alle 23:00.
+function lasciaComeTesto(valore) {
+  return valore;
+}
+pg.types.setTypeParser(1082, lasciaComeTesto);
+
+// ---------------------------------------------------------------
+// Configurazione (da api/.env)
+// ---------------------------------------------------------------
+
+let PORT = process.env.PORT;
+if (PORT === undefined) {
+  PORT = 3000;
+}
+
+if (process.env.DATABASE_URL === undefined) {
+  console.error('DATABASE_URL non è impostata. Copia .env.example in .env e compila i valori.');
+  process.exit(1);
+}
+
+// Il segreto firma i token: senza, chiunque potrebbe crearne di validi.
+const JWT_SECRET = process.env.JWT_SECRET;
+let JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN;
+if (JWT_EXPIRES_IN === undefined) {
+  JWT_EXPIRES_IN = '1h';
+}
+
+if (JWT_SECRET === undefined || JWT_SECRET.length < 32) {
+  console.error('JWT_SECRET non è impostata o è troppo corta (minimo 32 caratteri). Vedi .env.example.');
+  process.exit(1);
+}
+
+// Un solo pool (gruppo di connessioni riusate) per tutta l'applicazione.
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+
+const app = express();
+
+// ---------------------------------------------------------------
+// Middleware di log delle chiamate
+// ---------------------------------------------------------------
+
+// Scrive una riga per ogni chiamata, quando la risposta è stata inviata:
+//   2026-11-08T15:30:12.345Z POST /api/utenti/login 200 241ms utente=-
+//
+// Per sicurezza registra solo il percorso, senza query string, corpo e header:
+// lì possono esserci password, email o il token JWT (Authorization).
+// È registrato prima di express.json(), così compaiono anche le chiamate
+// con JSON non valido.
+function logChiamate(req, res, next) {
+  const inizio = process.hrtime.bigint();
+
+  // 'finish' scatta quando la risposta è stata consegnata al client.
+  // A quel punto conosciamo lo stato HTTP e, se la rotta era autenticata, anche l'utente.
+  function scriviRiga() {
+    const durataMs = Number(process.hrtime.bigint() - inizio) / 1e6;
+    const percorso = req.originalUrl.split('?')[0];
+
+    let utente = '-';
+    if (req.utente !== undefined) {
+      utente = req.utente.id;
+    }
+
+    console.log(
+      new Date().toISOString() + ' ' + req.method + ' ' + percorso + ' ' +
+      res.statusCode + ' ' + durataMs.toFixed(0) + 'ms utente=' + utente
+    );
+  }
+  res.on('finish', scriviRiga);
+
+  next();
+}
+
+app.use(logChiamate);
+app.use(express.json()); // legge il corpo JSON e lo mette in req.body
+
+// La cartella frontend/ è servita da express.static più in basso, dopo le rotte /api (sezione "Frontend").
+
+// ---------------------------------------------------------------
+// Middleware di autenticazione e ruoli
+// ---------------------------------------------------------------
+
+// Verifica il token JWT nell'header "Authorization: Bearer <token>".
+// Se il token è valido, salva in req.utente l'id e il ruolo dell'utente
+// e passa alla rotta. Altrimenti risponde 401 e la rotta non viene eseguita.
+//
+// Uso: app.get('/api/rotta-protetta', autentica, async function (req, res) { ... req.utente ... });
+function autentica(req, res, next) {
+  const intestazione = req.get('Authorization');
+
+  if (intestazione === undefined) {
+    // L'header WWW-Authenticate indica al client quale schema di autenticazione usare.
+    res.set('WWW-Authenticate', 'Bearer');
+    return res.status(401).json({ errore: 'Token mancante' });
+  }
+
+  // "Bearer eyJhbGciOi..." diviso sullo spazio: parti[0] è lo schema, parti[1] il token.
+  const parti = intestazione.split(' ');
+  const schema = parti[0];
+  const token = parti[1];
+
+  if (schema !== 'Bearer' || token === undefined || token === '') {
+    res.set('WWW-Authenticate', 'Bearer');
+    return res.status(401).json({ errore: 'Token mancante' });
+  }
+
+  try {
+    // algorithms fissa l'algoritmo atteso: un token firmato in altro modo viene rifiutato.
+    const payload = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
+    req.utente = { id: Number(payload.sub), ruolo: payload.ruolo };
+    next();
+  } catch (err) {
+    res.set('WWW-Authenticate', 'Bearer error="invalid_token"');
+    if (err.name === 'TokenExpiredError') {
+      return res.status(401).json({ errore: 'Token scaduto' });
+    }
+    return res.status(401).json({ errore: 'Token non valido' });
+  }
+}
+
+// Controllo del ruolo: un middleware per ogni ruolo, da usare sempre DOPO autentica.
+//   401 Unauthorized: non sappiamo chi sei (token mancante o non valido)
+//   403 Forbidden:    sappiamo chi sei, ma non hai il permesso
+// Il ruolo viene letto dal token: se cambia nel database, vale dal login successivo.
+//
+// DA ADATTARE ALLA TRACCIA: copia questa funzione per ogni ruolo che serve
+// (es. soloResponsabili e soloDipendenti) e cambia nome e testo del ruolo.
+// Uso: app.delete('/api/qualcosa/:id', autentica, soloResponsabili, async function (req, res) { ... });
+function soloResponsabili(req, res, next) {
+  if (req.utente === undefined) {
+    // Succede solo se ci si dimentica di mettere autentica prima di soloResponsabili.
+    res.set('WWW-Authenticate', 'Bearer');
+    return res.status(401).json({ errore: 'Token mancante' });
+  }
+  if (req.utente.ruolo !== 'Responsabile') {
+    return res.status(403).json({ errore: 'Operazione non consentita per il tuo ruolo' });
+  }
+  next();
+}
+
+// ---------------------------------------------------------------
+// Funzioni di supporto per le rotte della traccia
+// ---------------------------------------------------------------
+
+// Restituisce il corpo JSON della richiesta, oppure un oggetto vuoto se il client
+// non l'ha mandato: così leggere corpo.email non va in errore.
+//
+// Uso: const corpo = leggiCorpo(req);  poi corpo.nome, corpo.email...
+function leggiCorpo(req) {
+  if (req.body === undefined || req.body === null) {
+    return {};
+  }
+  return req.body;
+}
+
+// Legge un id dal percorso (req.params.id) o da un filtro (req.query.xxx_id):
+// accetta solo un intero positivo che stia in una colonna INTEGER di PostgreSQL
+// (massimo 2147483647). Restituisce null se l'id non è valido → la rotta risponde 400.
+//
+// Uso: const id = leggiId(req.params.id);
+//      if (id === null) {
+//        return res.status(400).json({ errore: 'Id non valido' });
+//      }
+function leggiId(testo) {
+  if (typeof testo !== 'string') {
+    return null;
+  }
+  if (!/^[1-9][0-9]*$/.test(testo)) {
+    return null;
+  }
+  const id = Number(testo);
+  if (id > 2147483647) {
+    return null;
+  }
+  return id;
+}
+
+// Controlla che il testo sia una data esistente nel formato AAAA-MM-GG (es. '2027-01-11').
+// Due date valide si possono confrontare come testo: '2027-01-05' < '2027-01-11'.
+function dataValida(testo) {
+  if (typeof testo !== 'string') {
+    return false;
+  }
+  if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(testo)) {
+    return false;
+  }
+
+  // '2027-02-30' ha il formato giusto ma non esiste: JavaScript la sposta al 2 marzo,
+  // e il testo ricavato dalla data ('2027-03-02') non è più uguale a quello ricevuto.
+  const data = new Date(testo + 'T00:00:00Z');
+  if (Number.isNaN(data.getTime())) {
+    return false;
+  }
+  return data.toISOString().slice(0, 10) === testo;
+}
+
+// Trasforma una riga della tabella utenti nell'oggetto mandato al client (mai l'hash).
+function formattaUtente(utente) {
+  return {
+    id: utente.utente_id,
+    nome: utente.nome,
+    cognome: utente.cognome,
+    email: utente.email,
+    ruolo: utente.ruolo,
+  };
+}
+
+// ---------------------------------------------------------------
+// Salute
+// ---------------------------------------------------------------
+
+// GET /api/salute: risponde se l'API raggiunge il database. La usa il comando /avvio.
+app.get('/api/salute', async function (req, res) {
+  const risultato = await pool.query('SELECT 1 AS ok');
+
+  if (risultato.rows[0].ok === 1) {
+    return res.json({ database: 'raggiungibile' });
+  }
+  res.json({ database: 'anomalo' });
+});
+
+// ---------------------------------------------------------------
+// Utenti: registrazione, login, utente collegato
+// ---------------------------------------------------------------
+
+// POST /api/utenti/register
+// Corpo: { nome, cognome, email, password }.
+// Il ruolo NON arriva dal client: lo mette il DEFAULT della tabella
+// (altrimenti chiunque potrebbe registrarsi con il ruolo più alto).
+// Risponde 201 con i dati dell'utente (mai l'hash), 400 se i dati non vanno, 409 se l'email esiste già.
+app.post('/api/utenti/register', async function (req, res) {
+  const corpo = leggiCorpo(req);
+  const nome = corpo.nome;
+  const cognome = corpo.cognome;
+  const email = corpo.email;
+  const password = corpo.password;
+
+  if (
+    typeof nome !== 'string' ||
+    typeof cognome !== 'string' ||
+    typeof email !== 'string' ||
+    typeof password !== 'string'
+  ) {
+    return res.status(400).json({ errore: 'Nome, cognome, email e password sono obbligatori' });
+  }
+
+  const nomePulito = nome.trim();
+  const cognomePulito = cognome.trim();
+  // Senza gli spazi all'inizio e alla fine, così " mario.rossi@..." non diventa un account diverso.
+  const emailPulita = email.trim();
+
+  if (nomePulito === '' || cognomePulito === '') {
+    return res.status(400).json({ errore: 'Nome e cognome non possono essere vuoti' });
+  }
+  // Le colonne nome e cognome sono VARCHAR(50).
+  if (nomePulito.length > 50 || cognomePulito.length > 50) {
+    return res.status(400).json({ errore: 'Nome e cognome possono avere al massimo 50 caratteri' });
+  }
+  if (emailPulita === '' || !emailPulita.includes('@')) {
+    return res.status(400).json({ errore: 'Email non valida' });
+  }
+  // La colonna email è VARCHAR(100): oltre questo limite PostgreSQL darebbe errore.
+  if (emailPulita.length > 100) {
+    return res.status(400).json({ errore: 'Email troppo lunga (massimo 100 caratteri)' });
+  }
+  if (password.length < 8) {
+    return res.status(400).json({ errore: 'La password deve avere almeno 8 caratteri' });
+  }
+  // bcrypt usa solo i primi 72 byte: oltre, due password diverse darebbero lo stesso hash.
+  // Si contano i byte (Buffer.byteLength), non i caratteri: una lettera accentata vale 2 byte.
+  if (Buffer.byteLength(password, 'utf8') > 72) {
+    return res.status(400).json({ errore: 'La password è troppo lunga (massimo 72 caratteri)' });
+  }
+
+  // UNIQUE nel database distingue maiuscole e minuscole; il login invece no (lower).
+  // Per questo si controlla prima con lower(): Dipendente.Uno@... e dipendente.uno@... sono la stessa email.
+  const esistente = await pool.query('SELECT 1 FROM utenti WHERE lower(email) = lower($1)', [emailPulita]);
+  if (esistente.rows.length > 0) {
+    return res.status(409).json({ errore: 'Email già registrata' });
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12); // 12 = fattore di costo
+
+  try {
+    const inserito = await pool.query(
+      `INSERT INTO utenti (nome, cognome, email, password_hash)
+       VALUES ($1, $2, $3, $4)
+       RETURNING utente_id, nome, cognome, email, ruolo`,
+      [nomePulito, cognomePulito, emailPulita, passwordHash]
+    );
+    res.status(201).json(formattaUtente(inserito.rows[0]));
+  } catch (err) {
+    // 23505 = violazione di UNIQUE: due registrazioni con la stessa email nello stesso istante.
+    if (err.code === '23505') {
+      return res.status(409).json({ errore: 'Email già registrata' });
+    }
+    throw err; // gestito dal middleware centrale degli errori
+  }
+});
+
+// POST /api/utenti/login
+// Corpo: { email, password }.
+// Risponde 200 con il token JWT e i dati dell'utente, oppure 401 con un messaggio generico
+// (uguale se manca l'email o se la password è sbagliata: non si rivela quali email esistono).
+app.post('/api/utenti/login', async function (req, res) {
+  const corpo = leggiCorpo(req);
+  const email = corpo.email;
+  const password = corpo.password;
+
+  if (typeof email !== 'string' || typeof password !== 'string') {
+    return res.status(400).json({ errore: 'Email e password sono obbligatorie' });
+  }
+
+  // lower() su entrambi i lati: l'email non distingue maiuscole e minuscole.
+  // trim(), come nella registrazione: gli spazi all'inizio e alla fine non contano.
+  const risultato = await pool.query(
+    'SELECT utente_id, email, ruolo, password_hash FROM utenti WHERE lower(email) = lower($1)',
+    [email.trim()]
+  );
+
+  if (risultato.rows.length === 0) {
+    return res.status(401).json({ errore: 'Credenziali non valide' });
+  }
+  const utente = risultato.rows[0];
+
+  // bcrypt.compare ricalcola l'hash con il salt scritto dentro l'hash salvato e confronta.
+  const passwordCorretta = await bcrypt.compare(password, utente.password_hash);
+  if (passwordCorretta === false) {
+    return res.status(401).json({ errore: 'Credenziali non valide' });
+  }
+
+  // Il token contiene solo ciò che serve per autorizzare le richieste successive:
+  // l'id dell'utente (sub) e il ruolo. Mai la password o l'hash.
+  // Il payload di un JWT è leggibile da chiunque: la firma impedisce di modificarlo, non di leggerlo.
+  const token = jwt.sign(
+    { sub: String(utente.utente_id), ruolo: utente.ruolo },
+    JWT_SECRET,
+    { algorithm: 'HS256', expiresIn: JWT_EXPIRES_IN }
+  );
+
+  res.status(200).json({
+    token: token,
+    utente: { id: utente.utente_id, email: utente.email, ruolo: utente.ruolo },
+  });
+});
+
+// GET /api/utenti/me: dati dell'utente a cui appartiene il token.
+// Serve al frontend per sapere chi è collegato (ad esempio dopo un ricaricamento
+// della pagina) e per verificare che il token sia ancora valido.
+// Se servirà /api/utenti/:id, va dichiarata DOPO questa, altrimenti "me" verrebbe preso come id.
+app.get('/api/utenti/me', autentica, async function (req, res) {
+  const risultato = await pool.query(
+    'SELECT utente_id, nome, cognome, email, ruolo FROM utenti WHERE utente_id = $1',
+    [req.utente.id]
+  );
+
+  // Il token è valido ma l'utente nel frattempo è stato eliminato.
+  if (risultato.rows.length === 0) {
+    return res.status(401).json({ errore: 'Token non valido' });
+  }
+
+  res.json(formattaUtente(risultato.rows[0]));
+});
+
+// ---------------------------------------------------------------
+// Rotte della traccia (aggiunte con /endpoint, una alla volta)
+// ---------------------------------------------------------------
+
+// Ordine dei controlli in ogni rotta:
+//   400 dati non validi → 404 non esiste → 403 non è tua / ruolo sbagliato → 409 lo stato non lo permette
+// Funzioni pronte: autentica, soloResponsabili (da copiare per ogni ruolo), leggiCorpo(req),
+// leggiId(testo), dataValida(testo), formattaUtente(riga).
+// Stile: async function (req, res) { ... }, risultato.rows (non { rows }), + al posto di ${...}.
+
+// ---------------------------------------------------------------
+// Frontend
+// ---------------------------------------------------------------
+
+// Serve i file della cartella frontend/ (HTML, CSS, JavaScript) allo stesso indirizzo dell'API,
+// così il browser chiama /api/... senza problemi di CORS. Pagina iniziale (/): il login.
+// Sta dopo le rotte /api e prima del 404: le chiamate all'API non arrivano mai qui.
+app.use(express.static(import.meta.dirname + '/../frontend', { index: 'login.html' }));
+
+// ---------------------------------------------------------------
+// Gestione degli errori (va DOPO tutte le rotte)
+// ---------------------------------------------------------------
+
+// 404: nessuna rotta corrisponde a metodo + percorso.
+function rottaNonTrovata(req, res) {
+  res.status(404).json({ errore: 'Rotta non trovata' });
+}
+app.use(rottaNonTrovata);
+
+// 500: errore imprevisto. Express lo riconosce come gestore degli errori perché ha 4 parametri.
+// Express 5 manda qui da solo gli errori delle rotte async.
+function gestioneErrori(err, req, res, next) {
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ errore: 'JSON non valido' });
+  }
+
+  // Solo codice e messaggio: il campo detail di PostgreSQL può contenere dati personali (es. l'email).
+  let codice = err.code;
+  if (codice === undefined) {
+    codice = '-';
+  }
+  console.error('Errore: ' + codice + ' ' + err.message);
+  res.status(500).json({ errore: 'Errore interno del server' });
+}
+app.use(gestioneErrori);
+
+function avviato() {
+  console.log('API su http://localhost:' + PORT);
+}
+app.listen(PORT, avviato);

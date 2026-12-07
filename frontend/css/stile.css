@@ -1,0 +1,481 @@
+/* =====================================================================
+   stile.css – stile comune a tutte le pagine.
+   Colori e misure sono variabili (--nome) definite una volta sola in :root,
+   così tutte le pagine restano coerenti.
+   ===================================================================== */
+
+:root {
+  --colore-primario: #1d4ed8;
+  --colore-primario-scuro: #1e3a8a;
+  --colore-testo: #1f2937;
+  --colore-testo-tenue: #6b7280;
+  --colore-sfondo: #f3f4f6;
+  --colore-superficie: #ffffff;
+  --colore-bordo: #d1d5db;
+  --colore-successo: #15803d;
+  --colore-successo-sfondo: #dcfce7;
+  --colore-errore: #b91c1c;
+  --colore-errore-sfondo: #fee2e2;
+  --colore-attesa: #a16207;
+  --colore-attesa-sfondo: #fef9c3;
+  --colore-su-primario: #ffffff;   /* testo sopra il colore primario (menu, pulsanti) */
+  --colore-campo: #ffffff;         /* sfondo di campi e pulsanti secondari */
+  --colore-info-sfondo: #e0e7ff;
+  --colore-menu-testo: #ffffff;
+  color-scheme: light;
+  --colore-info-testo: #1e3a8a;
+  --raggio: 6px;
+}
+
+/* Tema scuro: stesse variabili con altri valori. Si attiva con <html data-tema="scuro">
+   (lo imposta il pulsante del menu, e lo ricorda il browser in localStorage). */
+:root[data-tema='scuro'] {
+  --colore-primario: #38bdf8;
+  --colore-primario-scuro: #020617;
+  --colore-testo: #e2e8f0;
+  --colore-testo-tenue: #94a3b8;
+  --colore-sfondo: #0f172a;
+  --colore-superficie: #1e293b;
+  --colore-bordo: #334155;
+  --colore-successo: #86efac;
+  --colore-successo-sfondo: #14532d;
+  --colore-errore: #fca5a5;
+  --colore-errore-sfondo: #7f1d1d;
+  --colore-attesa: #fde68a;
+  --colore-attesa-sfondo: #78350f;
+  --colore-su-primario: #0f172a;
+  --colore-campo: #0f172a;
+  --colore-info-sfondo: #1e3a8a;
+  --colore-menu-testo: #e2e8f0;
+  color-scheme: dark;
+  --colore-info-testo: #bfdbfe;
+}
+
+* {
+  box-sizing: border-box; /* padding e bordo dentro la larghezza: niente sorprese */
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--colore-testo);
+  background: var(--colore-sfondo);
+}
+
+main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+h1 {
+  margin-top: 0;
+  font-size: 1.6rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+a {
+  color: var(--colore-primario);
+}
+
+/* ---------------------------------------------------------------------
+   Menu: in riga sullo schermo largo, va a capo sul telefono
+   --------------------------------------------------------------------- */
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 12px 16px;
+  background: var(--colore-primario-scuro);
+  color: var(--colore-menu-testo);
+}
+
+.menu a {
+  color: var(--colore-menu-testo);
+  text-decoration: none;
+}
+
+.menu-marchio {
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+.menu-voci {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-voci a {
+  display: inline-block;
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+}
+
+.menu-voci a:hover,
+.menu-voci a[aria-current='page'] {
+  border-bottom-color: var(--colore-menu-testo);
+}
+
+/* Il pulsante del tema va a destra, nella barra del menu */
+.menu-tema {
+  margin-left: auto;
+}
+
+.menu-utente {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto; /* spinge nome ed "Esci" a destra */
+}
+
+/* ---------------------------------------------------------------------
+   Riquadri, moduli e pulsanti
+   --------------------------------------------------------------------- */
+
+.riquadro {
+  background: var(--colore-superficie);
+  border: 1px solid var(--colore-bordo);
+  border-radius: var(--raggio);
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.riquadro-stretto {
+  max-width: 420px;
+  margin: 40px auto;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.campo label {
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--colore-bordo);
+  border-radius: var(--raggio);
+  background: var(--colore-campo);
+  color: var(--colore-testo);
+  width: 100%;
+}
+
+::placeholder {
+  color: var(--colore-testo-tenue);
+  opacity: 1;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--colore-primario);
+  outline-offset: 1px;
+}
+
+.pulsante {
+  font: inherit;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--raggio);
+  cursor: pointer;
+  background: var(--colore-primario);
+  color: var(--colore-su-primario);
+}
+
+.pulsante:hover {
+  background: var(--colore-primario-scuro);
+}
+
+.pulsante:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.pulsante-secondario {
+  background: var(--colore-campo);
+  color: var(--colore-testo);
+  border-color: var(--colore-bordo);
+}
+
+.pulsante-secondario:hover {
+  background: var(--colore-sfondo);
+}
+
+.pulsante-successo {
+  background: var(--colore-successo);
+}
+
+.pulsante-pericolo {
+  background: var(--colore-errore);
+}
+
+/* al passaggio del mouse lo stesso colore, solo un po' più scuro */
+.pulsante-successo:hover {
+  background: var(--colore-successo);
+  filter: brightness(0.9);
+}
+
+.pulsante-pericolo:hover {
+  background: var(--colore-errore);
+  filter: brightness(0.9);
+}
+
+.azioni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nota {
+  color: var(--colore-testo-tenue);
+  font-size: 0.9rem;
+}
+
+/* ---------------------------------------------------------------------
+   Messaggi (errore, successo, caricamento)
+   --------------------------------------------------------------------- */
+
+.messaggio {
+  padding: 10px 14px;
+  border-radius: var(--raggio);
+  margin: 0 0 16px;
+}
+
+.messaggio-info {
+  background: var(--colore-info-sfondo);
+  color: var(--colore-info-testo);
+}
+
+.messaggio-successo {
+  background: var(--colore-successo-sfondo);
+  color: var(--colore-successo);
+}
+
+.messaggio-errore {
+  background: var(--colore-errore-sfondo);
+  color: var(--colore-errore);
+}
+
+/* ---------------------------------------------------------------------
+   Tabelle ed etichette di stato
+   --------------------------------------------------------------------- */
+
+.tabella-contenitore {
+  overflow-x: auto; /* sul telefono la tabella scorre di lato invece di uscire dallo schermo */
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--colore-superficie);
+}
+
+th,
+td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--colore-bordo);
+  vertical-align: top;
+}
+
+th {
+  background: var(--colore-sfondo);
+  font-weight: 600;
+}
+
+/* Etichette colorate degli stati (creaEtichettaStato in menu.js).
+   DA ADATTARE: una classe stato-... per ogni stato della traccia (minuscolo, spazi → trattini). */
+.stato {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stato-in-attesa {
+  background: var(--colore-attesa-sfondo);
+  color: var(--colore-attesa);
+}
+
+.stato-approvato {
+  background: var(--colore-successo-sfondo);
+  color: var(--colore-successo);
+}
+
+.stato-rifiutato {
+  background: var(--colore-errore-sfondo);
+  color: var(--colore-errore);
+}
+
+/* Due campi affiancati (es. data di inizio e di fine); sul telefono uno sotto l'altro */
+.griglia-campi {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+/* Un filtro (es. lo stato) sopra una tabella: non serve che occupi tutta la larghezza */
+.campo-filtro {
+  max-width: 260px;
+}
+
+/* La motivazione può essere lunga: va a capo invece di allargare la tabella */
+.tabella-schede td[data-etichetta='Motivazione'] {
+  max-width: 280px;
+  overflow-wrap: anywhere;
+}
+
+/* Numeri allineati a destra, così le cifre si leggono in colonna */
+.numero {
+  text-align: right;
+}
+
+tfoot th {
+  border-bottom: none;
+}
+
+/* ---------------------------------------------------------------------
+   Grafico a barre (statistiche): solo HTML e CSS
+   --------------------------------------------------------------------- */
+
+.grafico-barre {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.grafico-barre li {
+  display: grid;
+  grid-template-columns: 220px 1fr; /* etichetta a sinistra, barra a destra */
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.grafico-etichetta {
+  font-size: 0.9rem;
+}
+
+.grafico-binario {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.grafico-barra {
+  height: 20px;
+  min-width: 4px;
+  background: var(--colore-primario);
+  border-radius: 0 var(--raggio) var(--raggio) 0;
+}
+
+.grafico-valore {
+  font-size: 0.85rem;
+  white-space: nowrap;
+  color: var(--colore-testo-tenue);
+}
+
+/* ---------------------------------------------------------------------
+   Telefono (schermo largo al massimo 600px)
+   --------------------------------------------------------------------- */
+
+@media (max-width: 600px) {
+  .griglia-campi {
+    grid-template-columns: 1fr;
+  }
+
+  /* Tabella "a schede": ogni riga diventa un riquadro, ogni cella una riga
+     con davanti il nome della colonna (scritto da JavaScript in data-etichetta). */
+  .tabella-schede thead {
+    display: none;
+  }
+
+  .tabella-schede,
+  .tabella-schede tbody,
+  .tabella-schede tr,
+  .tabella-schede td {
+    display: block;
+    width: 100%;
+  }
+
+  .tabella-schede tr {
+    border: 1px solid var(--colore-bordo);
+    border-radius: var(--raggio);
+    margin-bottom: 12px;
+    padding: 4px 0;
+  }
+
+  .tabella-schede td {
+    border-bottom: none;
+    padding: 6px 12px;
+  }
+
+  .tabella-schede td[data-etichetta='Motivazione'] {
+    max-width: none;
+  }
+
+  /* Il totale: "Totale" a sinistra e il numero a destra, sulla stessa riga */
+  .tabella-schede tfoot tr {
+    display: flex;
+    justify-content: space-between;
+    border: none;
+  }
+
+  .tabella-schede .numero {
+    text-align: left;
+  }
+
+  /* Nel grafico l'etichetta va sopra la barra */
+  .grafico-barre li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+    margin-bottom: 12px;
+  }
+
+  .tabella-schede td::before {
+    content: attr(data-etichetta);
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--colore-testo-tenue);
+  }
+
+  main {
+    padding: 16px 12px;
+  }
+
+  .menu-utente {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .riquadro-stretto {
+    margin: 16px auto;
+  }
+
+  .pulsante {
+    padding: 10px 16px; /* più facile da toccare con il dito */
+  }
+}

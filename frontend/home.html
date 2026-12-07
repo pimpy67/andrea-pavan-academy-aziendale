@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home – App d'esame</title>
+  <script>if (localStorage.getItem("tema") === "scuro") { document.documentElement.dataset.tema = "scuro"; }</script>
+  <link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+  <nav id="menu" class="menu"></nav>
+
+  <!-- Pagina protetta di esempio: va sostituita con le pagine della traccia
+       (es. una dashboard per ogni ruolo, con /pagina nome). -->
+  <main>
+    <section class="riquadro">
+      <h1 id="saluto">Benvenuto</h1>
+      <p id="messaggio" class="messaggio" hidden></p>
+
+      <h2>I tuoi dati</h2>
+      <p class="nota">Letti adesso dall'API con <code>GET /api/utenti/me</code>, usando il token.</p>
+      <div class="tabella-contenitore">
+        <table class="tabella-schede">
+          <thead>
+            <tr><th>Nome</th><th>Cognome</th><th>Email</th><th>Ruolo</th></tr>
+          </thead>
+          <tbody id="dati-utente"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

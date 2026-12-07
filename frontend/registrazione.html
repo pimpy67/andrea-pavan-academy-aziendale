@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registrati – App d'esame</title>
+  <script>if (localStorage.getItem("tema") === "scuro") { document.documentElement.dataset.tema = "scuro"; }</script>
+  <link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+  <nav id="menu" class="menu"></nav>
+
+  <main>
+    <section class="riquadro riquadro-stretto">
+      <h1>Registrati</h1>
+      <p class="nota">Il nuovo account ha il ruolo Dipendente.</p>
+
+      <p id="messaggio" class="messaggio" hidden></p>
+
+      <form id="modulo-registrazione" novalidate>
+        <div class="campo">
+          <label for="nome">Nome</label>
+          <input id="nome" name="nome" type="text" maxlength="50" autocomplete="given-name" required>
+        </div>
+        <div class="campo">
+          <label for="cognome">Cognome</label>
+          <input id="cognome" name="cognome" type="text" maxlength="50" autocomplete="family-name" required>
+        </div>
+        <div class="campo">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" maxlength="100" autocomplete="email" required>
+        </div>
+        <div class="campo">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required>
+          <span class="nota">Almeno 8 caratteri.</span>
+        </div>
+        <button id="pulsante-registrati" class="pulsante" type="submit">Registrati</button>
+      </form>
+
+      <p class="nota">Hai già un account? <a href="login.html">Accedi</a></p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/registrazione.js"></script>
+</body>
+</html>

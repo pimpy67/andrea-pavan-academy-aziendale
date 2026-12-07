@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accedi – App d'esame</title>
+  <script>if (localStorage.getItem("tema") === "scuro") { document.documentElement.dataset.tema = "scuro"; }</script>
+  <link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+  <nav id="menu" class="menu"></nav>
+
+  <main>
+    <section class="riquadro riquadro-stretto">
+      <h1>Accedi</h1>
+
+      <p id="messaggio" class="messaggio" hidden></p>
+
+      <form id="modulo-login" novalidate>
+        <div class="campo">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username" required>
+        </div>
+        <div class="campo">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button id="pulsante-accedi" class="pulsante" type="submit">Accedi</button>
+      </form>
+
+      <p class="nota">Non hai un account? <a href="registrazione.html">Registrati</a></p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>
