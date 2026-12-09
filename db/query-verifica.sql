@@ -534,3 +534,50 @@ SET attivo = false
 WHERE corso_id = 999
 RETURNING corso_id;
 ROLLBACK;
+
+-- 5.23 PUT /api/assegnazioni-corsi/:id/completa – lettura per i controlli (404, 403, 409).
+--      Atteso: assegnazione 4 → dipendente 3 (Giulia), stato Assegnato, assegnata_dopo_oggi = f;
+--              assegnazione 1 → Completato (409); 999 → 0 righe (404)
+SELECT assegnazione_id, dipendente_id, stato, data_assegnazione > CURRENT_DATE AS assegnata_dopo_oggi
+FROM assegnazioni_corsi
+WHERE assegnazione_id = 4;
+SELECT assegnazione_id, dipendente_id, stato, data_assegnazione > CURRENT_DATE AS assegnata_dopo_oggi
+FROM assegnazioni_corsi
+WHERE assegnazione_id = 1;
+SELECT assegnazione_id, dipendente_id, stato, data_assegnazione > CURRENT_DATE AS assegnata_dopo_oggi
+FROM assegnazioni_corsi
+WHERE assegnazione_id = 999;
+
+-- 5.24 PUT /api/assegnazioni-corsi/4/completa – completamento (dentro BEGIN ... ROLLBACK).
+--      Atteso: UPDATE 1, stato Completato, data_completamento = oggi
+BEGIN;
+UPDATE assegnazioni_corsi
+SET stato = 'Completato', data_completamento = CURRENT_DATE
+WHERE assegnazione_id = 4 AND stato = 'Assegnato'
+RETURNING assegnazione_id, corso_id, dipendente_id, data_assegnazione, data_scadenza, stato, data_completamento;
+ROLLBACK;
+
+-- 5.25 PUT /api/assegnazioni-corsi/3/completa – assegnazione Scaduta (nel database è Assegnato).
+--      Atteso: UPDATE 1, si completa in ritardo
+BEGIN;
+UPDATE assegnazioni_corsi
+SET stato = 'Completato', data_completamento = CURRENT_DATE
+WHERE assegnazione_id = 3 AND stato = 'Assegnato'
+RETURNING assegnazione_id, stato, data_completamento;
+ROLLBACK;
+
+-- 5.26 PUT /api/assegnazioni-corsi/5/completa – assegnazione Annullata.   Atteso: UPDATE 0 (nella rotta: 409)
+BEGIN;
+UPDATE assegnazioni_corsi
+SET stato = 'Completato', data_completamento = CURRENT_DATE
+WHERE assegnazione_id = 5 AND stato = 'Assegnato'
+RETURNING assegnazione_id;
+ROLLBACK;
+
+-- 5.27 Assegnazione con la data di assegnazione dopo oggi (creata e tolta nella transazione).
+--      Atteso: assegnata_dopo_oggi = t (nella rotta: 409)
+BEGIN;
+INSERT INTO assegnazioni_corsi (corso_id, dipendente_id, data_assegnazione, data_scadenza)
+VALUES (8, 3, CURRENT_DATE + 10, CURRENT_DATE + 40)
+RETURNING assegnazione_id, data_assegnazione > CURRENT_DATE AS assegnata_dopo_oggi;
+ROLLBACK;

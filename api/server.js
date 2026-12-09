@@ -161,6 +161,20 @@ function soloReferenti(req, res, next) {
   next();
 }
 
+// Copia di soloReferenti per l'altro ruolo: lascia passare solo i Dipendenti (403 agli altri).
+// Serve a /completa: "un dipendente può segnare come completati solo i corsi assegnati a sé".
+function soloDipendenti(req, res, next) {
+  if (req.utente === undefined) {
+    // Succede solo se ci si dimentica di mettere autentica prima di soloDipendenti.
+    res.set('WWW-Authenticate', 'Bearer');
+    return res.status(401).json({ errore: 'Token mancante' });
+  }
+  if (req.utente.ruolo !== 'Dipendente') {
+    return res.status(403).json({ errore: 'Operazione non consentita per il tuo ruolo' });
+  }
+  next();
+}
+
 // ---------------------------------------------------------------
 // Funzioni di supporto per le rotte della traccia
 // ---------------------------------------------------------------
@@ -989,6 +1003,58 @@ app.put('/api/assegnazioni-corsi/:id', autentica, soloReferenti, async function 
   }
 
   res.json(modificata.rows[0]);
+});
+
+// PUT /api/assegnazioni-corsi/:id/completa: il Dipendente segna come completata una SUA assegnazione.
+// Nessun corpo: la data di completamento è oggi, la mette il server (decisione 6).
+// Si completa da Assegnato o da Scaduto (anche in ritardo); Completato e Annullato → 409.
+// Ordine: 403 ruolo (soloDipendenti) → 400 id → 404 → 403 non è sua → 409 stato → 409 data.
+app.put('/api/assegnazioni-corsi/:id/completa', autentica, soloDipendenti, async function (req, res) {
+  const id = leggiId(req.params.id);
+  if (id === null) {
+    return res.status(400).json({ errore: 'Id non valido' });
+  }
+
+  // Il confronto con oggi si fa nel database: è lo stesso CURRENT_DATE che l'UPDATE scrive.
+  const risultatoAssegnazione = await pool.query(
+    `SELECT assegnazione_id, dipendente_id, stato, data_assegnazione > CURRENT_DATE AS assegnata_dopo_oggi
+     FROM assegnazioni_corsi
+     WHERE assegnazione_id = $1`,
+    [id]
+  );
+  if (risultatoAssegnazione.rows.length === 0) {
+    return res.status(404).json({ errore: 'Assegnazione non trovata' });
+  }
+  const assegnazione = risultatoAssegnazione.rows[0];
+
+  // Il proprietario si confronta con l'id del token, mai con un dato mandato dal client.
+  if (assegnazione.dipendente_id !== req.utente.id) {
+    return res.status(403).json({ errore: 'Puoi completare solo le tue assegnazioni' });
+  }
+
+  // Scaduto non è scritto nel database: uno Scaduto è un Assegnato, quindi passa questo controllo.
+  if (assegnazione.stato !== 'Assegnato') {
+    return res.status(409).json({ errore: 'Si possono completare solo le assegnazioni Assegnate o Scadute' });
+  }
+
+  // Traccia: "la data di completamento non può essere precedente alla data di assegnazione".
+  if (assegnazione.assegnata_dopo_oggi === true) {
+    return res.status(409).json({ errore: 'Il corso non si può completare prima della data di assegnazione' });
+  }
+
+  // "AND stato = 'Assegnato'": se nel frattempo è stata completata o annullata, non cambia niente → 409.
+  const completata = await pool.query(
+    `UPDATE assegnazioni_corsi
+     SET stato = 'Completato', data_completamento = CURRENT_DATE
+     WHERE assegnazione_id = $1 AND stato = 'Assegnato'
+     RETURNING assegnazione_id, corso_id, dipendente_id, data_assegnazione, data_scadenza, stato, data_completamento`,
+    [id]
+  );
+  if (completata.rowCount === 0) {
+    return res.status(409).json({ errore: 'Si possono completare solo le assegnazioni Assegnate o Scadute' });
+  }
+
+  res.json(completata.rows[0]);
 });
 
 // ---------------------------------------------------------------

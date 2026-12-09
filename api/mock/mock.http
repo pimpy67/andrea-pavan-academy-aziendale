@@ -901,6 +901,60 @@ Authorization: Bearer {{tokenDipendente}}
 # Risposta attesa: 401 "Token mancante"
 PUT {{baseUrl}}/corsi/3/disattiva
 
+### Giulia completa la sua assegnazione 4 (Assegnato)
+# Risposta attesa: 200, "stato": "Completato", "data_completamento" = oggi.
+# Cambia il database: per tornare al seed, in pgAdmin
+#   UPDATE assegnazioni_corsi SET stato = 'Assegnato', data_completamento = NULL WHERE assegnazione_id = 4;
+# Il 409 "Il corso non si può completare prima della data di assegnazione" non ha una richiesta qui:
+# nel seed nessuna assegnazione parte dopo oggi, e una creata apposta non si potrebbe togliere (non c'è
+# DELETE). È provato con la query 5.27 di db/query-verifica.sql e nelle prove dell'endpoint.
+PUT {{baseUrl}}/assegnazioni-corsi/4/completa
+Authorization: Bearer {{tokenDipendente}}
+
+### Giulia completa di nuovo la 4 (ormai Completata)
+# Risposta attesa: 409 "Si possono completare solo le assegnazioni Assegnate o Scadute"
+PUT {{baseUrl}}/assegnazioni-corsi/4/completa
+Authorization: Bearer {{tokenDipendente}}
+
+### Giulia completa la 3, Scaduta (scadenza 2026-11-30): si può completare in ritardo
+# Risposta attesa: 200, "stato": "Completato". Per tornare al seed: stessa UPDATE con assegnazione_id = 3
+PUT {{baseUrl}}/assegnazioni-corsi/3/completa
+Authorization: Bearer {{tokenDipendente}}
+
+### Giulia completa la 1, già Completata nel seed
+# Risposta attesa: 409 "Si possono completare solo le assegnazioni Assegnate o Scadute"
+PUT {{baseUrl}}/assegnazioni-corsi/1/completa
+Authorization: Bearer {{tokenDipendente}}
+
+### Giulia completa la 5, Annullata
+# Risposta attesa: 409 "Si possono completare solo le assegnazioni Assegnate o Scadute"
+PUT {{baseUrl}}/assegnazioni-corsi/5/completa
+Authorization: Bearer {{tokenDipendente}}
+
+### Giulia completa la 7, che è di Luca
+# Risposta attesa: 403 "Puoi completare solo le tue assegnazioni"
+PUT {{baseUrl}}/assegnazioni-corsi/7/completa
+Authorization: Bearer {{tokenDipendente}}
+
+### Completa con id non valido
+# Risposta attesa: 400 "Id non valido"
+PUT {{baseUrl}}/assegnazioni-corsi/abc/completa
+Authorization: Bearer {{tokenDipendente}}
+
+### Completa un'assegnazione inesistente
+# Risposta attesa: 404 "Assegnazione non trovata"
+PUT {{baseUrl}}/assegnazioni-corsi/999/completa
+Authorization: Bearer {{tokenDipendente}}
+
+### Completa come Referente
+# Risposta attesa: 403 "Operazione non consentita per il tuo ruolo"
+PUT {{baseUrl}}/assegnazioni-corsi/6/completa
+Authorization: Bearer {{tokenReferente}}
+
+### Completa senza token
+# Risposta attesa: 401 "Token mancante"
+PUT {{baseUrl}}/assegnazioni-corsi/6/completa
+
 ### Rotta inesistente
 # Risposta attesa: 404 "Rotta non trovata"
 GET {{baseUrl}}/non-esiste

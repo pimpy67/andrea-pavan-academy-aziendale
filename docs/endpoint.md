@@ -39,18 +39,18 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | 12 | GET | `/api/assegnazioni-corsi/:id` | sì | Dipendente (solo la sua), Referente | ✅ |
 | 13 | POST | `/api/assegnazioni-corsi` | sì | Referente | ✅ |
 | 14 | PUT | `/api/assegnazioni-corsi/:id` | sì | Referente | ✅ |
-| 15 | PUT | `/api/assegnazioni-corsi/:id/completa` | sì | Dipendente (solo la sua) | ⏳ |
+| 15 | PUT | `/api/assegnazioni-corsi/:id/completa` | sì | Dipendente (solo la sua) | ✅ |
 | 16 | PUT | `/api/assegnazioni-corsi/:id/annulla` | sì | Referente | ⏳ |
 | 17 | GET | `/api/statistiche/academy` | sì | Referente | ⏳ |
 
-**Totale:** 17 endpoint della traccia (14 fatti, 3 da fare), più `/api/salute`.
+**Totale:** 17 endpoint della traccia (15 fatti, 2 da fare), più `/api/salute`.
 
 ---
 
 ## 2. Regole comuni a tutti gli endpoint
 
 - **401**: token mancante, scaduto o non valido (`autentica`, c'è già).
-- **403 per ruolo**: sulle rotte "solo Referente" lo dà il middleware `soloReferenti` (c'è già); su `/completa` lo dà `soloDipendenti`, da copiare da `soloReferenti` quando si fa l'endpoint 15. Il middleware viene eseguito prima della rotta, quindi il 403 per ruolo arriva prima del 400.
+- **403 per ruolo**: sulle rotte "solo Referente" lo dà il middleware `soloReferenti` (c'è già); su `/completa` lo dà `soloDipendenti` (copia di `soloReferenti`, fatta con l'endpoint 15). Il middleware viene eseguito prima della rotta, quindi il 403 per ruolo arriva prima del 400.
 - **Dentro la rotta** l'ordine è 400 (dati) → 404 (non esiste) → 403 (non è tua) → 409 (lo stato non lo permette).
 - **`:id`** si legge con `leggiId`: se non è un intero tra 1 e 2147483647 → 400 "Id non valido".
 - **Date** con `dataValida` (`AAAA-MM-GG` esistente), altrimenti 400.
@@ -185,11 +185,11 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | Sicurezza | `UPDATE ... WHERE assegnazione_id = $5 AND stato = 'Assegnato'`: controllo e modifica nella stessa query; se nel frattempo è stata completata o annullata, 0 righe → 409. Lo stato nella risposta è calcolato con il `CASE` dell'elenco |
 | Nota | il controllo "corso non attivo" **non** si fa qui, solo sulle nuove assegnazioni (decisione 15). Lo stato si cambia solo con `/completa` e `/annulla` |
 
-### 15. `PUT /api/assegnazioni-corsi/:id/completa` ⏳
+### 15. `PUT /api/assegnazioni-corsi/:id/completa` ✅
 
 | Voce | Contenuto |
 |---|---|
-| Ruoli | Dipendente (`soloDipendenti`, da creare), solo sulla propria assegnazione |
+| Ruoli | Dipendente (`soloDipendenti`), solo sulla propria assegnazione |
 | Input | percorso: `id`; nessun corpo (la data la mette il server) |
 | Risposta OK | 200, l'assegnazione con stato `Completato` e `data_completamento = CURRENT_DATE` |
 | Errori | 400; 404; **403** se non è sua (o se chiama un Referente); **409** se lo stato non è Assegnato o Scaduto (es. assegnazione 1, già Completata); **409** se oggi è prima della data di assegnazione |

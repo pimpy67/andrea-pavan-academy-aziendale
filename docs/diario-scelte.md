@@ -336,3 +336,30 @@ Nuova variabile in testa a `mock.http`: `@idCorsoDaEliminare`, l'id del corso cr
 | Query 5.20-5.22 (`BEGIN ... ROLLBACK`) | provate senza cambiare il database | – |
 
 **Nomi scelti:** nessun nome nuovo; si riusano `id` e `risultato` come in `PUT /api/corsi/:id`, e i messaggi "Id non valido" e "Corso non trovato".
+
+## Endpoint `PUT /api/assegnazioni-corsi/:id/completa` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Nuovo middleware `soloDipendenti`, copiato da `soloReferenti` | "un dipendente può segnare come completati solo i corsi assegnati a sé": il Referente prende 403 | una funzione che restituisce il middleware per un ruolo qualsiasi (vietata dalle regole di stile) |
+| 403 se `dipendente_id` dell'assegnazione è diverso da `req.utente.id` | il proprietario si legge dal token, mai dal client | – |
+| Si completa da Assegnato **e** da Scaduto (nel database sono entrambi `Assegnato`) | completare in ritardo è possibile; la traccia non lo vieta | 409 sulle scadute |
+| Completato e Annullato → 409 | lo stato non permette il cambio | 400 (non è un errore dei dati mandati) |
+| 409 se oggi è prima della data di assegnazione, con `data_assegnazione > CURRENT_DATE` calcolato nella `SELECT` | validazione della traccia sulla data di completamento (decisione 6); il confronto usa la stessa data che poi scrive l'`UPDATE`, senza fusi orari di JavaScript | confrontare le date in JavaScript; affidarsi solo al CHECK del database (errore 500) |
+| Nessun corpo; `data_completamento = CURRENT_DATE` messa dal server | la data non si inventa (decisione 6) | data mandata dal client |
+| `UPDATE ... WHERE ... AND stato = 'Assegnato'`, 0 righe → 409 | se nel frattempo l'assegnazione è stata completata o annullata non cambia niente | `UPDATE` senza la condizione sullo stato |
+| Ordine 403 ruolo → 400 id → 404 → 403 proprietario → 409 stato → 409 data | regola del progetto; il ruolo lo controlla il middleware prima della rotta | – |
+| In `mock.http` niente richiesta per il 409 della data | servirebbe un'assegnazione creata apposta, che non si può togliere (niente `DELETE`); il caso è provato con la query 5.27 e nelle prove | lasciare nel database un'assegnazione di prova |
+| Query 5.23-5.27 (le modifiche dentro `BEGIN ... ROLLBACK`) | provate senza cambiare il database | – |
+
+Prove: Giulia sulla 4 → 200 (Completato, 2026-12-09), di nuovo → 409; sulla 3 Scaduta → 200; sulla 7 di Luca → 403; Referente → 403; annullate 5, 17, 18 e completate 1, 16 → 409; assegnazione con partenza tra 10 giorni → 409. Alla fine la 3 e la 4 sono tornate Assegnate e l'assegnazione di prova è stata cancellata.
+
+**Nomi scelti** (le proposte, prese come "ok" per non perdere tempo: la risposta dell'utente non sceglieva riga per riga):
+
+| # | Cosa è | Scelto | Alternative scartate |
+|---|---|---|---|
+| 1 | colonna calcolata `data_assegnazione > CURRENT_DATE` | `assegnata_dopo_oggi` | `non_ancora_iniziata`, `data_futura` |
+| 2 | risultato dell'`UPDATE` | `completata` | `risultatoCompletamento`, `aggiornata` |
+| 3 | messaggio 403 non è sua | "Puoi completare solo le tue assegnazioni" | "Non è una tua assegnazione", "Operazione non consentita su questa assegnazione" |
+| 4 | messaggio 409 stato | "Si possono completare solo le assegnazioni Assegnate o Scadute" | "L'assegnazione è già Completata o Annullata", "Assegnazione non completabile" |
+| 5 | messaggio 409 data | "Il corso non si può completare prima della data di assegnazione" | testo della traccia, "Assegnazione non ancora iniziata" |

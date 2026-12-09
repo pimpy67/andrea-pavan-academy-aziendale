@@ -8,7 +8,7 @@ Rispondi sempre in **italiano**.
 Piattaforma interna per i percorsi formativi dei dipendenti. Nome nel frontend (`NOME_APP`): **Academy aziendale**.
 
 - **Regola generale:** si rispetta la traccia **alla lettera**. Non si aggiunge nulla che non chieda (nemmeno come miglioria) e non si toglie nulla di ciò che chiede.
-- **Ruoli** (colonna `utenti.ruolo`): `'Dipendente'` (default, è il ruolo di chi si registra) e `'Referente'` (nelle pagine "Referente Academy", esiste solo nel seed). Middleware: `soloReferenti` (c'è già, era `soloResponsabili` dello scheletro) e `soloDipendenti` (da copiare da `soloReferenti` quando serve).
+- **Ruoli** (colonna `utenti.ruolo`): `'Dipendente'` (default, è il ruolo di chi si registra) e `'Referente'` (nelle pagine "Referente Academy", esiste solo nel seed). Middleware: `soloReferenti` (c'è già, era `soloResponsabili` dello scheletro) e `soloDipendenti` (c'è, copiato da `soloReferenti` per `/completa`).
 - **Tabelle:** `utenti`, `corsi` (titolo, descrizione, categoria come testo, durata_ore intero > 0, obbligatorio, attivo), `assegnazioni_corsi` (corso_id, dipendente_id, data_assegnazione, data_scadenza, stato, data_completamento).
 - **Stati dell'assegnazione:** `Assegnato`, `Completato`, `Scaduto`, `Annullato`. Nel database si scrivono solo Assegnato, Completato e Annullato; **Scaduto si calcola in lettura** (Assegnato con `data_scadenza` < oggi).
 - **Regole della traccia (sempre nel backend, non solo nel frontend):**
