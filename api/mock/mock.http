@@ -449,6 +449,115 @@ Content-Type: application/json
   "durata_ore": 4
 }
 
+### Assegna un corso come Referente
+# Risposta attesa: 201 { assegnazione_id, corso_id: 4, dipendente_id: 6, data_assegnazione: "2026-12-09",
+# data_scadenza: "2027-01-31", stato: "Assegnato", data_completamento: null }
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "corso_id": 4,
+  "dipendente_id": 6,
+  "data_assegnazione": "2026-12-09",
+  "data_scadenza": "2027-01-31"
+}
+
+### Assegna senza data di assegnazione: vale oggi
+# Risposta attesa: 201 con data_assegnazione = la data di oggi
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "corso_id": 1,
+  "dipendente_id": 6,
+  "data_scadenza": "2027-03-31"
+}
+
+### Assegna un corso non attivo (corso 7)
+# Risposta attesa: 409 "Il corso non è attivo"
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "corso_id": 7,
+  "dipendente_id": 6,
+  "data_scadenza": "2027-01-31"
+}
+
+### Assegna a un Referente (Laura, id 1)
+# Risposta attesa: 404 "Dipendente non trovato"
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "corso_id": 4,
+  "dipendente_id": 1,
+  "data_scadenza": "2027-01-31"
+}
+
+### Assegna un corso inesistente
+# Risposta attesa: 404 "Corso non trovato"
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "corso_id": 999,
+  "dipendente_id": 6,
+  "data_scadenza": "2027-01-31"
+}
+
+### Assegna con la scadenza prima dell'assegnazione
+# Risposta attesa: 400 "La data di scadenza non può essere precedente alla data di assegnazione"
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "corso_id": 4,
+  "dipendente_id": 6,
+  "data_assegnazione": "2027-02-01",
+  "data_scadenza": "2027-01-31"
+}
+
+### Assegna senza corso
+# Risposta attesa: 400 "Il corso è obbligatorio (corso_id intero positivo)"
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "dipendente_id": 6,
+  "data_scadenza": "2027-01-31"
+}
+
+### Assegna senza data di scadenza
+# Risposta attesa: 400 "La data di scadenza è obbligatoria (AAAA-MM-GG)"
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "corso_id": 4,
+  "dipendente_id": 6
+}
+
+### Assegna come Dipendente
+# Risposta attesa: 403 "Operazione non consentita per il tuo ruolo"
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{tokenDipendente}}
+Content-Type: application/json
+
+{
+  "corso_id": 4,
+  "dipendente_id": 3,
+  "data_scadenza": "2027-01-31"
+}
+
 ### Rotta inesistente
 # Risposta attesa: 404 "Rotta non trovata"
 GET {{baseUrl}}/non-esiste

@@ -697,6 +697,100 @@ app.get('/api/assegnazioni-corsi/:id', autentica, async function (req, res) {
   res.json(assegnazione);
 });
 
+// Controlla il corpo di un'assegnazione: la usano la creazione (POST) e la modifica (PUT).
+// Restituisce { errore: null, corsoId, dipendenteId, dataAssegnazione, dataScadenza }
+// oppure { errore: 'messaggio' } → la rotta risponde 400.
+// dataAssegnazione è null se il client non l'ha mandata: decide la rotta (il POST usa oggi).
+function leggiDatiAssegnazione(corpo) {
+  // Traccia: "una assegnazione deve essere associata a un corso / a un dipendente".
+  // Numeri JSON interi che stanno in una colonna INTEGER, come durata_ore.
+  const corsoId = corpo.corso_id;
+  if (!Number.isInteger(corsoId) || corsoId < 1 || corsoId > 2147483647) {
+    return { errore: 'Il corso è obbligatorio (corso_id intero positivo)' };
+  }
+  const dipendenteId = corpo.dipendente_id;
+  if (!Number.isInteger(dipendenteId) || dipendenteId < 1 || dipendenteId > 2147483647) {
+    return { errore: 'Il dipendente è obbligatorio (dipendente_id intero positivo)' };
+  }
+
+  let dataAssegnazione = null;
+  if (corpo.data_assegnazione !== undefined && corpo.data_assegnazione !== null && corpo.data_assegnazione !== '') {
+    if (!dataValida(corpo.data_assegnazione)) {
+      return { errore: 'La data di assegnazione deve essere una data AAAA-MM-GG' };
+    }
+    dataAssegnazione = corpo.data_assegnazione;
+  }
+
+  if (!dataValida(corpo.data_scadenza)) {
+    return { errore: 'La data di scadenza è obbligatoria (AAAA-MM-GG)' };
+  }
+
+  return {
+    errore: null,
+    corsoId: corsoId,
+    dipendenteId: dipendenteId,
+    dataAssegnazione: dataAssegnazione,
+    dataScadenza: corpo.data_scadenza,
+  };
+}
+
+// POST /api/assegnazioni-corsi: il Referente assegna un corso a un dipendente.
+// Ordine: 400 dati → 404 corso / dipendente → 409 corso non attivo (il 403 lo dà soloReferenti).
+app.post('/api/assegnazioni-corsi', autentica, soloReferenti, async function (req, res) {
+  const datiAssegnazione = leggiDatiAssegnazione(leggiCorpo(req));
+  if (datiAssegnazione.errore !== null) {
+    return res.status(400).json({ errore: datiAssegnazione.errore });
+  }
+
+  // Senza data di assegnazione vale oggi (decisione 12). Oggi lo dice il database: è la stessa
+  // CURRENT_DATE usata per calcolare lo stato Scaduto.
+  let dataAssegnazione = datiAssegnazione.dataAssegnazione;
+  if (dataAssegnazione === null) {
+    const risultato = await pool.query('SELECT CURRENT_DATE AS oggi');
+    const oggi = risultato.rows[0].oggi;
+    dataAssegnazione = oggi;
+  }
+
+  // Traccia: "la data di scadenza non può essere precedente alla data di assegnazione".
+  // Le date AAAA-MM-GG si confrontano come testo.
+  if (datiAssegnazione.dataScadenza < dataAssegnazione) {
+    return res.status(400).json({
+      errore: 'La data di scadenza non può essere precedente alla data di assegnazione',
+    });
+  }
+
+  const risultatoCorso = await pool.query('SELECT corso_id, attivo FROM corsi WHERE corso_id = $1', [
+    datiAssegnazione.corsoId,
+  ]);
+  if (risultatoCorso.rows.length === 0) {
+    return res.status(404).json({ errore: 'Corso non trovato' });
+  }
+
+  // Un Referente non è un dipendente: per questa API è "non trovato" (decisione 14).
+  const risultatoDipendente = await pool.query(
+    'SELECT utente_id FROM utenti WHERE utente_id = $1 AND ruolo = $2',
+    [datiAssegnazione.dipendenteId, 'Dipendente']
+  );
+  if (risultatoDipendente.rows.length === 0) {
+    return res.status(404).json({ errore: 'Dipendente non trovato' });
+  }
+
+  // Traccia: "un corso non attivo non può essere usato per nuove assegnazioni".
+  if (risultatoCorso.rows[0].attivo !== true) {
+    return res.status(409).json({ errore: 'Il corso non è attivo' });
+  }
+
+  // Lo stato non arriva dal client: lo mette il DEFAULT della tabella (Assegnato).
+  const inserito = await pool.query(
+    `INSERT INTO assegnazioni_corsi (corso_id, dipendente_id, data_assegnazione, data_scadenza)
+     VALUES ($1, $2, $3, $4)
+     RETURNING assegnazione_id, corso_id, dipendente_id, data_assegnazione, data_scadenza, stato, data_completamento`,
+    [datiAssegnazione.corsoId, datiAssegnazione.dipendenteId, dataAssegnazione, datiAssegnazione.dataScadenza]
+  );
+
+  res.status(201).json(inserito.rows[0]);
+});
+
 // ---------------------------------------------------------------
 // Rotte della traccia (aggiunte con /endpoint, una alla volta)
 // ---------------------------------------------------------------

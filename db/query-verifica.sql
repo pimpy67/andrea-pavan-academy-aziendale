@@ -428,3 +428,23 @@ INSERT INTO corsi (titolo, descrizione, categoria, durata_ore, obbligatorio, att
 VALUES ('Primo soccorso', 'Addetti al primo soccorso aziendale.', 'Sicurezza', 12, true, true)
 RETURNING corso_id, titolo, descrizione, categoria, durata_ore, obbligatorio, attivo;
 ROLLBACK;
+
+-- 5.11 POST /api/assegnazioni-corsi – controlli prima dell'INSERT.
+--      a) il corso esiste ed è attivo?  corso 4 → 1 riga attivo t; corso 7 → attivo f (409); corso 999 → 0 righe (404)
+SELECT corso_id, attivo FROM corsi WHERE corso_id = 4;
+SELECT corso_id, attivo FROM corsi WHERE corso_id = 7;
+SELECT corso_id, attivo FROM corsi WHERE corso_id = 999;
+--      b) il dipendente esiste ed è un Dipendente?  Paolo (6) → 1 riga; Laura (1, Referente) → 0 righe (404)
+SELECT utente_id FROM utenti WHERE utente_id = 6 AND ruolo = 'Dipendente';
+SELECT utente_id FROM utenti WHERE utente_id = 1 AND ruolo = 'Dipendente';
+--      c) data di oggi, quando data_assegnazione manca.   Atteso: 2026-12-09
+SELECT CURRENT_DATE AS oggi;
+
+-- 5.12 POST /api/assegnazioni-corsi – l'INSERT (dentro BEGIN ... ROLLBACK: il database non cambia).
+--      Nella rotta: corso_id → $1, dipendente_id → $2, data_assegnazione → $3, data_scadenza → $4.
+--      Atteso: 1 riga, corso 4 a Paolo (6), 2026-12-09 → 2027-01-31, stato Assegnato, data_completamento NULL
+BEGIN;
+INSERT INTO assegnazioni_corsi (corso_id, dipendente_id, data_assegnazione, data_scadenza)
+VALUES (4, 6, '2026-12-09', '2027-01-31')
+RETURNING assegnazione_id, corso_id, dipendente_id, data_assegnazione, data_scadenza, stato, data_completamento;
+ROLLBACK;

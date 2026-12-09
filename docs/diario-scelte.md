@@ -206,3 +206,36 @@ Dettagli completi e diagramma ER: `docs/modello-dati.md`.
 | 6 | messaggio categoria lunga | "La categoria può avere al massimo 50 caratteri" | "Categoria troppo lunga", "Categoria troppo lunga (massimo 50 caratteri)" |
 | 7 | messaggio descrizione | "La descrizione deve essere un testo" | "Descrizione non valida", "Il campo descrizione non è valido" |
 | 8 | messaggi booleani | "Obbligatorio deve essere true o false", "Attivo deve essere true o false" | "Campo obbligatorio non valido", "Valore di obbligatorio non valido" |
+
+## Endpoint `POST /api/assegnazioni-corsi` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Solo Referente: `autentica` + `soloReferenti` | "solo un referente Academy può assegnare corsi ai dipendenti" | – |
+| Funzione `leggiDatiAssegnazione(corpo)` riusata da `PUT /api/assegnazioni-corsi/:id` | stessi controlli del corpo in creazione e modifica, come `leggiDatiCorso` | validazioni copiate nelle due rotte |
+| `corso_id` e `dipendente_id` obbligatori, numeri JSON interi da 1 a 2147483647 | "deve essere associata a un corso / a un dipendente"; stessa regola di `durata_ore` | accettare anche `"4"` come testo |
+| Data di assegnazione facoltativa: mancante o vuota = `CURRENT_DATE` letta dal database | decisione 12; è la stessa data usata per calcolare lo Scaduto | la data di oggi calcolata in JavaScript (fuso UTC, a mezzanotte potrebbe essere un altro giorno) |
+| Scadenza obbligatoria, mai prima dell'assegnazione (confronto tra testi AAAA-MM-GG) → 400 | validazione della traccia, parola per parola nel messaggio; c'è anche il CHECK nel database | lasciare l'errore al CHECK (sarebbe un 500) |
+| Ordine 400 → 404 corso → 404 dipendente → 409 corso non attivo | regola del progetto: prima i dati, poi l'esistenza, poi lo stato | 409 prima dei 404 |
+| Un Referente come dipendente → 404 "Dipendente non trovato" | decisione 14: per l'API un dipendente è un utente con ruolo Dipendente | 400 o 409 |
+| Corso non attivo → 409 "Il corso non è attivo" | "un corso non attivo non può essere usato per nuove assegnazioni": il corso esiste, è il suo stato che non lo permette | 400 |
+| Lo stato non arriva dal client (un `"stato"` nel corpo si ignora): lo mette il DEFAULT (Assegnato) | le transizioni avvengono solo con `/completa` e `/annulla` | accettare lo stato dal corpo |
+| Nessun controllo sui doppioni | decisione 13: la traccia non lo chiede | 409 se il corso è già assegnato |
+| Query 5.11 (controlli) e 5.12 (INSERT con `BEGIN ... ROLLBACK`) | provate prima della rotta, senza cambiare il database | – |
+
+**Nomi scelti** (tutte le proposte):
+
+| # | Cosa è | Scelto | Alternative scartate |
+|---|---|---|---|
+| 1 | funzione di validazione | `leggiDatiAssegnazione` | `validaAssegnazione`, `controllaCorpoAssegnazione` |
+| 2 | oggetto restituito | `datiAssegnazione` | `dati`, `nuovaAssegnazione` |
+| 3 | data di assegnazione | `dataAssegnazione` | `assegnataIl`, `dataInizio` |
+| 4 | data di scadenza | `dataScadenza` | `scadenza`, `scadeIl` |
+| 5 | data di oggi dal database | `oggi` | `dataOggi`, `oggiNelDatabase` |
+| 6 | risultato della ricerca del corso | `risultatoCorso` | `corsoTrovato`, `righeCorso` |
+| 7 | risultato della ricerca del dipendente | `risultatoDipendente` | `dipendenteTrovato`, `righeDipendente` |
+| 8 | messaggio corso | "Il corso è obbligatorio (corso_id intero positivo)" | "Corso obbligatorio", "corso_id non valido" |
+| 9 | messaggio dipendente | "Il dipendente è obbligatorio (dipendente_id intero positivo)" | "Dipendente obbligatorio", "dipendente_id non valido" |
+| 10 | messaggio data di assegnazione | "La data di assegnazione deve essere una data AAAA-MM-GG" | "Data di assegnazione non valida", "data_assegnazione non valida" |
+| 11 | messaggio scadenza | "La data di scadenza è obbligatoria (AAAA-MM-GG)" | "Data di scadenza non valida", "Scadenza obbligatoria" |
+| 12 | messaggio scadenza prima dell'assegnazione | "La data di scadenza non può essere precedente alla data di assegnazione" | "Scadenza prima dell'assegnazione", "Date non valide" |

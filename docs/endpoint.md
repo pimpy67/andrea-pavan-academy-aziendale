@@ -37,13 +37,13 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | 10 | DELETE | `/api/corsi/:id` | sì | Referente | ⏳ |
 | 11 | GET | `/api/assegnazioni-corsi` | sì | Dipendente (solo le sue), Referente (tutte) | ✅ |
 | 12 | GET | `/api/assegnazioni-corsi/:id` | sì | Dipendente (solo la sua), Referente | ✅ |
-| 13 | POST | `/api/assegnazioni-corsi` | sì | Referente | ⏳ |
+| 13 | POST | `/api/assegnazioni-corsi` | sì | Referente | ✅ |
 | 14 | PUT | `/api/assegnazioni-corsi/:id` | sì | Referente | ⏳ |
 | 15 | PUT | `/api/assegnazioni-corsi/:id/completa` | sì | Dipendente (solo la sua) | ⏳ |
 | 16 | PUT | `/api/assegnazioni-corsi/:id/annulla` | sì | Referente | ⏳ |
 | 17 | GET | `/api/statistiche/academy` | sì | Referente | ⏳ |
 
-**Totale:** 17 endpoint della traccia (9 fatti, 8 da fare), più `/api/salute`.
+**Totale:** 17 endpoint della traccia (10 fatti, 7 da fare), più `/api/salute`.
 
 ---
 
@@ -162,14 +162,15 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | Stato Scaduto | **calcolato nella query**, come nel 11: `'Scaduto'` se `stato = 'Assegnato' AND data_scadenza < CURRENT_DATE`, altrimenti il valore salvato. Esempio: assegnazione 3 di Giulia → `Scaduto` |
 | Errori | 400 "Id non valido", 404 "Assegnazione non trovata", **403** "Puoi vedere solo le tue assegnazioni" se un Dipendente chiede un'assegnazione non sua (Giulia → assegnazione 7 di Luca), 401 |
 
-### 13. `POST /api/assegnazioni-corsi` ⏳
+### 13. `POST /api/assegnazioni-corsi` ✅
 
 | Voce | Contenuto |
 |---|---|
 | Ruoli | Referente |
 | Input | corpo: `corso_id` (obbligatorio), `dipendente_id` (obbligatorio), `data_assegnazione` (facoltativa → oggi, decisione 12), `data_scadenza` (obbligatoria, ≥ data di assegnazione) |
 | Risposta OK | 201, l'assegnazione creata con stato `Assegnato` |
-| Errori | 400 campi mancanti / non validi / scadenza prima dell'assegnazione; 404 "Corso non trovato", 404 "Dipendente non trovato" (anche se l'id è di un Referente, decisione 14); 401, 403; **409** "Il corso non è attivo" (es. corso 7) |
+| Errori | 400 "Il corso è obbligatorio (corso_id intero positivo)" / "Il dipendente è obbligatorio (dipendente_id intero positivo)" / "La data di assegnazione deve essere una data AAAA-MM-GG" / "La data di scadenza è obbligatoria (AAAA-MM-GG)" / "La data di scadenza non può essere precedente alla data di assegnazione" / "JSON non valido"; 404 "Corso non trovato", 404 "Dipendente non trovato" (anche se l'id è di un Referente, decisione 14); 401, 403; **409** "Il corso non è attivo" (es. corso 7). Ordine: 400 → 404 corso → 404 dipendente → 409 |
+| Note | validazioni del corpo in `leggiDatiAssegnazione` (riusata dal `PUT`); `corso_id` e `dipendente_id` numeri JSON interi; data di assegnazione mancante o vuota = `CURRENT_DATE` letta dal database |
 | Sicurezza | lo stato non arriva dal client: è sempre `Assegnato`; nessun controllo sui doppioni |
 
 ### 14. `PUT /api/assegnazioni-corsi/:id` ⏳
