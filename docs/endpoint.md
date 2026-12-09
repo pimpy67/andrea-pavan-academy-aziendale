@@ -171,7 +171,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | Input | corpo: `corso_id` (obbligatorio), `dipendente_id` (obbligatorio), `data_assegnazione` (facoltativa → oggi, decisione 12), `data_scadenza` (obbligatoria, ≥ data di assegnazione) |
 | Risposta OK | 201, l'assegnazione creata con stato `Assegnato` |
 | Errori | 400 "Il corso è obbligatorio (corso_id intero positivo)" / "Il dipendente è obbligatorio (dipendente_id intero positivo)" / "La data di assegnazione deve essere una data AAAA-MM-GG" / "La data di scadenza è obbligatoria (AAAA-MM-GG)" / "La data di scadenza non può essere precedente alla data di assegnazione" / "JSON non valido"; 404 "Corso non trovato", 404 "Dipendente non trovato" (anche se l'id è di un Referente, decisione 14); 401, 403; **409** "Il corso non è attivo" (es. corso 7). Ordine: 400 → 404 corso → 404 dipendente → 409 |
-| Note | validazioni del corpo in `leggiDatiAssegnazione` (riusata dal `PUT`); `corso_id` e `dipendente_id` numeri JSON interi; data di assegnazione mancante o vuota = `CURRENT_DATE` letta dal database |
+| Note | validazioni del corpo in `leggiDatiAssegnazione` (riusata dal `PUT`); `corso_id` e `dipendente_id` numeri JSON interi; data di assegnazione mancante o vuota = `CURRENT_DATE` letta dal database; nella risposta lo stato è calcolato con il `CASE` dell'elenco (scadenza già passata → "Scaduto") |
 | Sicurezza | lo stato non arriva dal client: è sempre `Assegnato`; nessun controllo sui doppioni |
 
 ### 14. `PUT /api/assegnazioni-corsi/:id` ✅

@@ -289,3 +289,13 @@ Dettagli completi e diagramma ER: `docs/modello-dati.md`.
 | 2 | risultato dell'UPDATE | `modificata` | `aggiornata`, `risultatoModifica` |
 | 3 | messaggio 409 | "Si possono modificare solo le assegnazioni Assegnate o Scadute" | "Assegnazione non modificabile", "L'assegnazione è già Completata o Annullata" |
 | 4 | messaggio data di assegnazione mancante | "La data di assegnazione è obbligatoria (AAAA-MM-GG)" (scelta dell'utente, fa coppia con quella della scadenza) | riusare "La data di assegnazione deve essere una data AAAA-MM-GG", "Data di assegnazione mancante" |
+
+### Correzione a `POST /api/assegnazioni-corsi` (9/12/2026, richiesta dell'utente)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Nel `RETURNING` lo stato è calcolato con lo stesso `CASE` dell'elenco | prima la creazione con una scadenza già passata rispondeva "Assegnato" mentre l'elenco la mostrava "Scaduto": ora tutte le risposte mostrano lo stato nello stesso modo | lasciare lo stato salvato |
+
+Provato: scadenza 2026-11-30 → "Scaduto"; scadenza oggi o futura → "Assegnato". Nessun nome nuovo.
+
+**Da saper spiegare:** `dataScadenza < dataAssegnazione` confronta due testi, non due date. Funziona perché sono scritti `AAAA-MM-GG`: in questo formato l'ordine alfabetico coincide con l'ordine nel tempo (`"2026-11-02" < "2026-11-03"`). Con `GG/MM/AAAA` sarebbe sbagliato.

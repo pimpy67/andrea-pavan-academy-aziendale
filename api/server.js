@@ -827,10 +827,16 @@ app.post('/api/assegnazioni-corsi', autentica, soloReferenti, async function (re
   }
 
   // Lo stato non arriva dal client: lo mette il DEFAULT della tabella (Assegnato).
+  // Nella risposta è calcolato come nell'elenco: con una scadenza già passata esce "Scaduto".
   const inserito = await pool.query(
     `INSERT INTO assegnazioni_corsi (corso_id, dipendente_id, data_assegnazione, data_scadenza)
      VALUES ($1, $2, $3, $4)
-     RETURNING assegnazione_id, corso_id, dipendente_id, data_assegnazione, data_scadenza, stato, data_completamento`,
+     RETURNING assegnazione_id, corso_id, dipendente_id, data_assegnazione, data_scadenza,
+               CASE
+                 WHEN stato = 'Assegnato' AND data_scadenza < CURRENT_DATE THEN 'Scaduto'
+                 ELSE stato
+               END AS stato,
+               data_completamento`,
     [datiAssegnazione.corsoId, datiAssegnazione.dipendenteId, dataAssegnazione, datiAssegnazione.dataScadenza]
   );
 
