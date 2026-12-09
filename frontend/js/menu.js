@@ -17,6 +17,7 @@ const VOCI_MENU = {
   Referente: [
     { testo: 'Dashboard', indirizzo: 'dashboard-referente.html' },
     { testo: 'Corsi', indirizzo: 'corsi.html' },
+    { testo: 'Assegnazioni', indirizzo: 'assegnazioni.html' },
   ],
   ospite: [
     { testo: 'Accedi', indirizzo: 'login.html' },
@@ -225,6 +226,28 @@ function riempiCategorie(elenco, tendina) {
     const opzione = document.createElement('option');
     opzione.value = categoria;
     opzione.textContent = categoria; // il testo arriva dall'API: mai come HTML
+    tendina.append(opzione);
+  }
+}
+
+// Riempie una tendina con i dipendenti (GET /api/utenti/dipendenti, già in ordine di cognome).
+// Il valore di ogni opzione è l'id, il testo è "Nome Cognome". La prima opzione c'è già nell'HTML.
+function riempiDipendenti(dipendenti, tendina) {
+  for (const dipendente of dipendenti) {
+    const opzione = document.createElement('option');
+    opzione.value = dipendente.id;
+    opzione.textContent = dipendente.nome + ' ' + dipendente.cognome;
+    tendina.append(opzione);
+  }
+}
+
+// Riempie una tendina con i corsi (GET /api/corsi, già in ordine di titolo).
+// Il valore di ogni opzione è il corso_id, il testo è il titolo.
+function riempiCorsi(corsi, tendina) {
+  for (const corso of corsi) {
+    const opzione = document.createElement('option');
+    opzione.value = corso.corso_id;
+    opzione.textContent = corso.titolo;
     tendina.append(opzione);
   }
 }

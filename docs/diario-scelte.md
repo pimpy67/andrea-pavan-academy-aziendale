@@ -563,3 +563,31 @@ Risultati calcolati a mano dal seed e confrontati con l'API (uguali): settembre 
 | 6 | riempie il form | `caricaCorso` | `riempiModulo`, `leggiCorso` |
 | 7 | invio del form | `salvaCorso` | `inviaCorso`, `registraCorso` |
 | 8 | parametro di ritorno | `salvato` | `ok`, `modificato` |
+
+## Pagina `assegnazioni.html` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Tabella con dipendente, corso, categoria, durata, assegnato il, scadenza, stato, completato il ("–" se manca) | campi della traccia per ogni assegnazione; nelle pagine del Referente anche il dipendente (piano, sezione 5) | – |
+| Filtri dipendente, corso, categoria, stato (i 4 stati), applicati appena cambia un valore | traccia: "filtrare le assegnazioni per dipendente, corso, categoria e stato" | pulsante "Filtra" |
+| Tendine riempite **prima** del primo caricamento: dipendenti da `GET /utenti/dipendenti`, corsi da `GET /corsi` (tutti, anche i non attivi: le loro assegnazioni esistono), categorie dai corsi | servono per preselezionare il filtro dall'indirizzo; tutte le categorie del catalogo, non solo quelle già assegnate | categorie dalle assegnazioni |
+| **`riempiDipendenti` e `riempiCorsi` in `menu.js`** (come `riempiCategorie`), con la tendina come parametro | le stesse tendine servono ad `assegnazione-form` e a `statistiche`: niente codice doppio | scriverle in `assegnazioni.js` |
+| `assegnazioni.html?dipendente_id=3` preseleziona il filtro dipendente; un id che non c'è (`selectedIndex = -1`) torna a "Tutti" | la pagina Dipendenti (piano, pagina 11) aprirà le assegnazioni di un dipendente | un filtro a parte solo per quel caso |
+| Modifica (collegamento a `assegnazione-form.html?id=`) e Annulla solo su Assegnato e Scaduto | regola della traccia: modifica e annullamento solo da questi stati; i pulsanti non permessi non compaiono | pulsanti sempre visibili e solo il 409 |
+| Annulla con conferma che nomina corso e dipendente; 409 mostrato con il messaggio dell'API | non si torna indietro; il backend resta la protezione vera | annullare senza conferma |
+| Dopo l'annullamento: prima si ricarica la tabella, poi "Assegnazione annullata." | il caricamento cancellerebbe il messaggio | – |
+| Voce "Assegnazioni" nel menu del Referente | la pagina ora esiste | – |
+
+**Nomi scelti** (tutte le proposte, "ok"):
+
+| # | Cosa è | Scelto | Alternative scartate |
+|---|---|---|---|
+| 1 | filtro dipendente | `filtro-dipendente` / `filtroDipendente` | `filtro-dipendente-id`, `scelta-dipendente` |
+| 2 | filtro corso | `filtro-corso` / `filtroCorso` | `filtro-corso-id`, `scelta-corso` |
+| 3 | id del `<tbody>` | `elenco-assegnazioni` | `righe-assegnazioni`, `tabella-assegnazioni` |
+| 4 | tendina dipendenti (`menu.js`) | `riempiDipendenti` | `creaOpzioniDipendenti`, `mostraDipendenti` |
+| 5 | tendina corsi (`menu.js`) | `riempiCorsi` | `creaOpzioniCorsi`, `mostraCorsi` |
+| 6 | elenco dei dipendenti | `dipendenti` | `elencoDipendenti`, `personale` |
+| 7 | ricarica della tabella | `caricaAssegnazioni` | `caricaElenco`, `mostraAssegnazioni` |
+| 8 | una riga | `creaRigaAssegnazione` | `rigaAssegnazione`, `creaRigaElenco` |
+| 9 | clic su Annulla | `annullaAssegnazione` | `alClicAnnulla`, `segnaAnnullata` |

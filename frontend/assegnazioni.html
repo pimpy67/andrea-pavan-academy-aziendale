@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assegnazioni – Academy aziendale</title>
+  <script>if (localStorage.getItem("tema") === "scuro") { document.documentElement.dataset.tema = "scuro"; }</script>
+  <link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+  <nav id="menu" class="menu"></nav>
+
+  <!-- Tutte le assegnazioni (solo Referente), con i filtri della traccia:
+       dipendente, corso, categoria e stato. Pulsanti Modifica e Annulla solo su Assegnato e Scaduto.
+       assegnazioni.html?dipendente_id=3 apre la pagina con il filtro dipendente già scelto. -->
+  <main>
+    <section class="riquadro">
+      <h1>Assegnazioni</h1>
+
+      <div class="azioni">
+        <!-- assegnazione-form.html senza ?id= è il form per una nuova assegnazione -->
+        <a class="pulsante" href="assegnazione-form.html">Nuova assegnazione</a>
+      </div>
+
+      <div id="modulo-filtri" class="azioni">
+        <div class="campo campo-filtro">
+          <label for="filtro-dipendente">Dipendente</label>
+          <select id="filtro-dipendente">
+            <option value="">Tutti</option>
+          </select>
+        </div>
+        <div class="campo campo-filtro">
+          <label for="filtro-corso">Corso</label>
+          <select id="filtro-corso">
+            <option value="">Tutti</option>
+          </select>
+        </div>
+        <div class="campo campo-filtro">
+          <label for="filtro-categoria">Categoria</label>
+          <select id="filtro-categoria">
+            <option value="">Tutte</option>
+          </select>
+        </div>
+        <div class="campo campo-filtro">
+          <label for="filtro-stato">Stato</label>
+          <select id="filtro-stato">
+            <option value="">Tutti</option>
+            <option value="Assegnato">Assegnato</option>
+            <option value="Scaduto">Scaduto</option>
+            <option value="Completato">Completato</option>
+            <option value="Annullato">Annullato</option>
+          </select>
+        </div>
+      </div>
+
+      <p id="messaggio" class="messaggio" hidden></p>
+
+      <div class="tabella-contenitore">
+        <table class="tabella-schede">
+          <thead>
+            <tr>
+              <th>Dipendente</th>
+              <th>Corso</th>
+              <th>Categoria</th>
+              <th>Durata</th>
+              <th>Assegnato il</th>
+              <th>Scadenza</th>
+              <th>Stato</th>
+              <th>Completato il</th>
+              <th>Azioni</th>
+            </tr>
+          </thead>
+          <tbody id="elenco-assegnazioni"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/assegnazioni.js"></script>
+</body>
+</html>
