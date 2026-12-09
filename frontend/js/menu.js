@@ -18,6 +18,7 @@ const VOCI_MENU = {
     { testo: 'Dashboard', indirizzo: 'dashboard-referente.html' },
     { testo: 'Corsi', indirizzo: 'corsi.html' },
     { testo: 'Assegnazioni', indirizzo: 'assegnazioni.html' },
+    { testo: 'Dipendenti', indirizzo: 'dipendenti.html' },
   ],
   ospite: [
     { testo: 'Accedi', indirizzo: 'login.html' },

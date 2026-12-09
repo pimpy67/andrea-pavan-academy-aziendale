@@ -615,3 +615,20 @@ Risultati calcolati a mano dal seed e confrontati con l'API (uguali): settembre 
 | 2 | invio del form | `salvaAssegnazione` | `inviaAssegnazione`, `registraAssegnazione` |
 | 3 | aggiunge il corso attuale non attivo | `aggiungiCorsoNonAttivo` | `mostraCorsoAttuale`, `aggiungiCorsoMancante` |
 | 4 | sì/no: corso già nella tendina | `ePresente` | `trovato`, `eNellaTendina` |
+
+## Pagina `dipendenti.html` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Tabella con nome, cognome, email, nell'ordine dell'API (cognome e nome) | traccia: il Referente può "visualizzare l'elenco dei dipendenti"; piano, pagina 11 | – |
+| Da ogni riga il pulsante "Assegnazioni" → `assegnazioni.html?dipendente_id=…`, che sceglie già il filtro | si vedono i corsi di quel dipendente senza una pagina in più | una pagina di dettaglio del dipendente (la traccia non la chiede) |
+| Nessun filtro, nessuna azione di modifica | la traccia chiede solo l'elenco | – |
+| "Nessun dipendente." se l'elenco è vuoto | stesso schema delle altre tabelle | – |
+| Voce "Dipendenti" nel menu del Referente | la pagina ora esiste | – |
+
+**Nomi scelti** (tutte le proposte, "ok"):
+
+| # | Cosa è | Scelto | Alternative scartate |
+|---|---|---|---|
+| 1 | id del `<tbody>` | `elenco-dipendenti` | `righe-dipendenti`, `tabella-dipendenti` |
+| 2 | una riga | `creaRigaDipendente` | `rigaDipendente`, `creaRigaPersona` |
