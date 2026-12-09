@@ -469,3 +469,32 @@ SET titolo = 'X', descrizione = NULL, categoria = 'X', durata_ore = 1, obbligato
 WHERE corso_id = 999
 RETURNING corso_id;
 ROLLBACK;
+
+-- 5.15 PUT /api/assegnazioni-corsi/:id – lettura dell'assegnazione prima della modifica (esiste? stato salvato?).
+--      Atteso: 3 → Assegnato (scaduta, si può modificare); 1 → Completato (409); 5 → Annullato (409); 999 → 0 righe (404)
+SELECT assegnazione_id, stato FROM assegnazioni_corsi WHERE assegnazione_id IN (3, 1, 5, 999) ORDER BY assegnazione_id;
+
+-- 5.16 PUT /api/assegnazioni-corsi/3 – nuova scadenza futura per lo Scaduto di Giulia (dentro BEGIN ... ROLLBACK).
+--      "AND stato = 'Assegnato'" nel WHERE: controllo e modifica nella stessa query (se nel frattempo
+--      è stata completata o annullata, 0 righe → 409). Lo stato nel RETURNING è calcolato come nell'elenco.
+--      Nella rotta: corso_id → $1, dipendente_id → $2, data_assegnazione → $3, data_scadenza → $4, id → $5.
+--      Atteso: 1 riga, scadenza 2027-02-28, stato "Assegnato" (non più Scaduto)
+BEGIN;
+UPDATE assegnazioni_corsi
+SET corso_id = 3, dipendente_id = 3, data_assegnazione = '2026-10-05', data_scadenza = '2027-02-28'
+WHERE assegnazione_id = 3 AND stato = 'Assegnato'
+RETURNING assegnazione_id, corso_id, dipendente_id, data_assegnazione, data_scadenza,
+          CASE
+              WHEN stato = 'Assegnato' AND data_scadenza < CURRENT_DATE THEN 'Scaduto'
+              ELSE stato
+          END AS stato,
+          data_completamento;
+ROLLBACK;
+
+-- 5.17 PUT /api/assegnazioni-corsi/1 – assegnazione Completata.   Atteso: UPDATE 0 (nella rotta: 409)
+BEGIN;
+UPDATE assegnazioni_corsi
+SET corso_id = 1, dipendente_id = 3, data_assegnazione = '2026-09-07', data_scadenza = '2027-02-28'
+WHERE assegnazione_id = 1 AND stato = 'Assegnato'
+RETURNING assegnazione_id;
+ROLLBACK;

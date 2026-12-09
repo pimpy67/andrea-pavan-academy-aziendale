@@ -38,12 +38,12 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | 11 | GET | `/api/assegnazioni-corsi` | sì | Dipendente (solo le sue), Referente (tutte) | ✅ |
 | 12 | GET | `/api/assegnazioni-corsi/:id` | sì | Dipendente (solo la sua), Referente | ✅ |
 | 13 | POST | `/api/assegnazioni-corsi` | sì | Referente | ✅ |
-| 14 | PUT | `/api/assegnazioni-corsi/:id` | sì | Referente | ⏳ |
+| 14 | PUT | `/api/assegnazioni-corsi/:id` | sì | Referente | ✅ |
 | 15 | PUT | `/api/assegnazioni-corsi/:id/completa` | sì | Dipendente (solo la sua) | ⏳ |
 | 16 | PUT | `/api/assegnazioni-corsi/:id/annulla` | sì | Referente | ⏳ |
 | 17 | GET | `/api/statistiche/academy` | sì | Referente | ⏳ |
 
-**Totale:** 17 endpoint della traccia (11 fatti, 6 da fare), più `/api/salute`.
+**Totale:** 17 endpoint della traccia (12 fatti, 5 da fare), più `/api/salute`.
 
 ---
 
@@ -174,14 +174,15 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | Note | validazioni del corpo in `leggiDatiAssegnazione` (riusata dal `PUT`); `corso_id` e `dipendente_id` numeri JSON interi; data di assegnazione mancante o vuota = `CURRENT_DATE` letta dal database |
 | Sicurezza | lo stato non arriva dal client: è sempre `Assegnato`; nessun controllo sui doppioni |
 
-### 14. `PUT /api/assegnazioni-corsi/:id` ⏳
+### 14. `PUT /api/assegnazioni-corsi/:id` ✅
 
 | Voce | Contenuto |
 |---|---|
 | Ruoli | Referente |
 | Input | percorso: `id`; corpo: `corso_id`, `dipendente_id`, `data_assegnazione`, `data_scadenza` (tutti obbligatori) |
 | Risposta OK | 200, l'assegnazione modificata (lo stato non cambia; con una scadenza futura uno Scaduto torna Assegnato da solo, perché è calcolato) |
-| Errori | 400 (come il 13); 404 assegnazione, corso o dipendente; 401, 403; **409** se l'assegnazione è Completata o Annullata |
+| Errori | 400 "Id non valido", gli stessi del 13 (`leggiDatiAssegnazione`) e "La data di assegnazione è obbligatoria (AAAA-MM-GG)"; 404 "Assegnazione non trovata" / "Corso non trovato" / "Dipendente non trovato"; 401, 403; **409** "Si possono modificare solo le assegnazioni Assegnate o Scadute". Ordine: 400 → 404 assegnazione → 404 corso → 404 dipendente → 409 |
+| Sicurezza | `UPDATE ... WHERE assegnazione_id = $5 AND stato = 'Assegnato'`: controllo e modifica nella stessa query; se nel frattempo è stata completata o annullata, 0 righe → 409. Lo stato nella risposta è calcolato con il `CASE` dell'elenco |
 | Nota | il controllo "corso non attivo" **non** si fa qui, solo sulle nuove assegnazioni (decisione 15). Lo stato si cambia solo con `/completa` e `/annulla` |
 
 ### 15. `PUT /api/assegnazioni-corsi/:id/completa` ⏳

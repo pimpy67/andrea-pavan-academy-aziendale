@@ -266,3 +266,26 @@ Dettagli completi e diagramma ER: `docs/modello-dati.md`.
 | Il controllo è nella rotta, dopo `leggiDatiCorso` | la funzione resta uguale per le due rotte; nessun nome nuovo | un parametro in più a `leggiDatiCorso` |
 
 **Nomi:** nessun nome nuovo (riusati `corpo` e i due messaggi di `leggiDatiCorso`).
+
+## Endpoint `PUT /api/assegnazioni-corsi/:id` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Solo Referente: `autentica` + `soloReferenti` | "modificare o annullare una assegnazione" è del Referente | – |
+| Stesse validazioni del POST con `leggiDatiAssegnazione`; in più la data di assegnazione è obbligatoria | nel PUT si mandano tutti i campi: non deve diventare "oggi" per sbaglio | data mancante = oggi anche qui |
+| Si modificano corso, dipendente e date; lo stato no | decisione 15: lo stato cambia solo con `/completa` e `/annulla` (un `"stato"` nel corpo si ignora) | accettare lo stato dal corpo |
+| Nessun controllo "corso non attivo" | la traccia lo chiede solo per le nuove assegnazioni (decisione 15) | 409 anche nel PUT |
+| Ordine 400 → 404 assegnazione → 404 corso → 404 dipendente (anche Referente) → 409 | regola del progetto | – |
+| 409 se lo stato salvato non è Assegnato (Completato, Annullato); uno Scaduto è salvato come Assegnato e si modifica | "modificare" vale per le assegnazioni ancora da fare | – |
+| `UPDATE ... AND stato = 'Assegnato'` e `rowCount === 0` → 409 | controllo e modifica nella stessa query: se nel frattempo il dipendente completa, la modifica non lo tocca (stesso schema di app-permessi) | solo il controllo con la SELECT prima |
+| Stato nella risposta calcolato con il `CASE` dell'elenco | con una nuova scadenza futura uno Scaduto torna "Assegnato" e la risposta lo dice subito | stato salvato così com'è |
+| Query 5.15, 5.16, 5.17 (`BEGIN ... ROLLBACK`) | provate prima della rotta, senza cambiare il database | – |
+
+**Nomi scelti** (4a, il resto come proposto):
+
+| # | Cosa è | Scelto | Alternative scartate |
+|---|---|---|---|
+| 1 | lettura dell'assegnazione | `risultatoAssegnazione` | `assegnazioneTrovata`, `righeAssegnazione` |
+| 2 | risultato dell'UPDATE | `modificata` | `aggiornata`, `risultatoModifica` |
+| 3 | messaggio 409 | "Si possono modificare solo le assegnazioni Assegnate o Scadute" | "Assegnazione non modificabile", "L'assegnazione è già Completata o Annullata" |
+| 4 | messaggio data di assegnazione mancante | "La data di assegnazione è obbligatoria (AAAA-MM-GG)" (scelta dell'utente, fa coppia con quella della scadenza) | riusare "La data di assegnazione deve essere una data AAAA-MM-GG", "Data di assegnazione mancante" |

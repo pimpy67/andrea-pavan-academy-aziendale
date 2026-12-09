@@ -837,6 +837,86 @@ app.post('/api/assegnazioni-corsi', autentica, soloReferenti, async function (re
   res.status(201).json(inserito.rows[0]);
 });
 
+// PUT /api/assegnazioni-corsi/:id: il Referente modifica corso, dipendente e date (decisione 15).
+// Solo da Assegnato o Scaduto (nel database uno Scaduto è salvato come Assegnato). Lo stato non cambia qui:
+// cambia solo con /completa e /annulla. Il controllo "corso non attivo" vale solo per le nuove assegnazioni.
+// Ordine: 400 dati → 404 assegnazione, corso, dipendente → 409 stato (il 403 lo dà soloReferenti).
+app.put('/api/assegnazioni-corsi/:id', autentica, soloReferenti, async function (req, res) {
+  const id = leggiId(req.params.id);
+  if (id === null) {
+    return res.status(400).json({ errore: 'Id non valido' });
+  }
+
+  const datiAssegnazione = leggiDatiAssegnazione(leggiCorpo(req));
+  if (datiAssegnazione.errore !== null) {
+    return res.status(400).json({ errore: datiAssegnazione.errore });
+  }
+  // Nel PUT si mandano tutti i campi: la data di assegnazione non prende il valore di oggi.
+  if (datiAssegnazione.dataAssegnazione === null) {
+    return res.status(400).json({ errore: 'La data di assegnazione è obbligatoria (AAAA-MM-GG)' });
+  }
+  if (datiAssegnazione.dataScadenza < datiAssegnazione.dataAssegnazione) {
+    return res.status(400).json({
+      errore: 'La data di scadenza non può essere precedente alla data di assegnazione',
+    });
+  }
+
+  const risultatoAssegnazione = await pool.query(
+    'SELECT assegnazione_id, stato FROM assegnazioni_corsi WHERE assegnazione_id = $1',
+    [id]
+  );
+  if (risultatoAssegnazione.rows.length === 0) {
+    return res.status(404).json({ errore: 'Assegnazione non trovata' });
+  }
+
+  const risultatoCorso = await pool.query('SELECT corso_id FROM corsi WHERE corso_id = $1', [
+    datiAssegnazione.corsoId,
+  ]);
+  if (risultatoCorso.rows.length === 0) {
+    return res.status(404).json({ errore: 'Corso non trovato' });
+  }
+
+  // Un Referente non è un dipendente: per questa API è "non trovato" (decisione 14).
+  const risultatoDipendente = await pool.query(
+    'SELECT utente_id FROM utenti WHERE utente_id = $1 AND ruolo = $2',
+    [datiAssegnazione.dipendenteId, 'Dipendente']
+  );
+  if (risultatoDipendente.rows.length === 0) {
+    return res.status(404).json({ errore: 'Dipendente non trovato' });
+  }
+
+  if (risultatoAssegnazione.rows[0].stato !== 'Assegnato') {
+    return res.status(409).json({ errore: 'Si possono modificare solo le assegnazioni Assegnate o Scadute' });
+  }
+
+  // "AND stato = 'Assegnato'": controllo e modifica nella stessa query. Se nel frattempo è stata
+  // completata o annullata, non cambia niente e si risponde 409.
+  // Lo stato nella risposta è calcolato come nell'elenco: con una scadenza futura uno Scaduto torna Assegnato.
+  const modificata = await pool.query(
+    `UPDATE assegnazioni_corsi
+     SET corso_id = $1, dipendente_id = $2, data_assegnazione = $3, data_scadenza = $4
+     WHERE assegnazione_id = $5 AND stato = 'Assegnato'
+     RETURNING assegnazione_id, corso_id, dipendente_id, data_assegnazione, data_scadenza,
+               CASE
+                 WHEN stato = 'Assegnato' AND data_scadenza < CURRENT_DATE THEN 'Scaduto'
+                 ELSE stato
+               END AS stato,
+               data_completamento`,
+    [
+      datiAssegnazione.corsoId,
+      datiAssegnazione.dipendenteId,
+      datiAssegnazione.dataAssegnazione,
+      datiAssegnazione.dataScadenza,
+      id,
+    ]
+  );
+  if (modificata.rowCount === 0) {
+    return res.status(409).json({ errore: 'Si possono modificare solo le assegnazioni Assegnate o Scadute' });
+  }
+
+  res.json(modificata.rows[0]);
+});
+
 // ---------------------------------------------------------------
 // Rotte della traccia (aggiunte con /endpoint, una alla volta)
 // ---------------------------------------------------------------

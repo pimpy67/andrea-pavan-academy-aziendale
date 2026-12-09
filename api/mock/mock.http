@@ -685,6 +685,110 @@ Content-Type: application/json
   "attivo": true
 }
 
+### Modifica assegnazione scaduta: nuova scadenza futura (assegnazione 3 di Giulia)
+# Risposta attesa: 200, data_scadenza "2027-02-28", stato "Assegnato" (non più Scaduto)
+# Dopo la prova: rimettere data_scadenza "2026-11-30" (oppure docker compose down -v)
+PUT {{baseUrl}}/assegnazioni-corsi/3
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "corso_id": 3,
+  "dipendente_id": 3,
+  "data_assegnazione": "2026-10-05",
+  "data_scadenza": "2027-02-28"
+}
+
+### Modifica un'assegnazione Completata (assegnazione 1)
+# Risposta attesa: 409 "Si possono modificare solo le assegnazioni Assegnate o Scadute"
+PUT {{baseUrl}}/assegnazioni-corsi/1
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "corso_id": 1,
+  "dipendente_id": 3,
+  "data_assegnazione": "2026-09-07",
+  "data_scadenza": "2027-02-28"
+}
+
+### Modifica un'assegnazione Annullata (assegnazione 5)
+# Risposta attesa: 409 "Si possono modificare solo le assegnazioni Assegnate o Scadute"
+PUT {{baseUrl}}/assegnazioni-corsi/5
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "corso_id": 5,
+  "dipendente_id": 3,
+  "data_assegnazione": "2026-11-10",
+  "data_scadenza": "2027-02-28"
+}
+
+### Modifica assegnazione senza data di assegnazione (nel PUT è obbligatoria)
+# Risposta attesa: 400 "La data di assegnazione è obbligatoria (AAAA-MM-GG)"
+PUT {{baseUrl}}/assegnazioni-corsi/4
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "corso_id": 6,
+  "dipendente_id": 3,
+  "data_scadenza": "2027-02-28"
+}
+
+### Modifica assegnazione con la scadenza prima dell'assegnazione
+# Risposta attesa: 400 "La data di scadenza non può essere precedente alla data di assegnazione"
+PUT {{baseUrl}}/assegnazioni-corsi/4
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "corso_id": 6,
+  "dipendente_id": 3,
+  "data_assegnazione": "2026-11-03",
+  "data_scadenza": "2026-11-02"
+}
+
+### Modifica assegnazione inesistente
+# Risposta attesa: 404 "Assegnazione non trovata"
+PUT {{baseUrl}}/assegnazioni-corsi/999
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "corso_id": 6,
+  "dipendente_id": 3,
+  "data_assegnazione": "2026-11-03",
+  "data_scadenza": "2027-01-31"
+}
+
+### Modifica assegnazione dando un Referente come dipendente
+# Risposta attesa: 404 "Dipendente non trovato"
+PUT {{baseUrl}}/assegnazioni-corsi/4
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "corso_id": 6,
+  "dipendente_id": 1,
+  "data_assegnazione": "2026-11-03",
+  "data_scadenza": "2027-01-31"
+}
+
+### Modifica assegnazione come Dipendente
+# Risposta attesa: 403 "Operazione non consentita per il tuo ruolo"
+PUT {{baseUrl}}/assegnazioni-corsi/4
+Authorization: Bearer {{tokenDipendente}}
+Content-Type: application/json
+
+{
+  "corso_id": 6,
+  "dipendente_id": 3,
+  "data_assegnazione": "2026-11-03",
+  "data_scadenza": "2027-12-31"
+}
+
 ### Rotta inesistente
 # Risposta attesa: 404 "Rotta non trovata"
 GET {{baseUrl}}/non-esiste
