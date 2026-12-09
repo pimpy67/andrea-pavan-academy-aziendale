@@ -581,3 +581,30 @@ INSERT INTO assegnazioni_corsi (corso_id, dipendente_id, data_assegnazione, data
 VALUES (8, 3, CURRENT_DATE + 10, CURRENT_DATE + 40)
 RETURNING assegnazione_id, data_assegnazione > CURRENT_DATE AS assegnata_dopo_oggi;
 ROLLBACK;
+
+-- 5.28 PUT /api/assegnazioni-corsi/:id/annulla – lettura per il 404 e il 409.
+--      Atteso: 4 → Assegnato; 5 → Annullato (409); 999 → 0 righe (404)
+SELECT assegnazione_id, stato FROM assegnazioni_corsi WHERE assegnazione_id = 4;
+SELECT assegnazione_id, stato FROM assegnazioni_corsi WHERE assegnazione_id = 5;
+SELECT assegnazione_id, stato FROM assegnazioni_corsi WHERE assegnazione_id = 999;
+
+-- 5.29 PUT /api/assegnazioni-corsi/4/annulla e /3/annulla (Scaduta) dentro BEGIN ... ROLLBACK.
+--      Atteso: UPDATE 1 per ognuna, stato Annullato
+BEGIN;
+UPDATE assegnazioni_corsi
+SET stato = 'Annullato'
+WHERE assegnazione_id = 4 AND stato = 'Assegnato'
+RETURNING assegnazione_id, corso_id, dipendente_id, data_assegnazione, data_scadenza, stato, data_completamento;
+UPDATE assegnazioni_corsi
+SET stato = 'Annullato'
+WHERE assegnazione_id = 3 AND stato = 'Assegnato'
+RETURNING assegnazione_id, stato;
+ROLLBACK;
+
+-- 5.30 PUT /api/assegnazioni-corsi/1/annulla – assegnazione Completata.   Atteso: UPDATE 0 (nella rotta: 409)
+BEGIN;
+UPDATE assegnazioni_corsi
+SET stato = 'Annullato'
+WHERE assegnazione_id = 1 AND stato = 'Assegnato'
+RETURNING assegnazione_id;
+ROLLBACK;

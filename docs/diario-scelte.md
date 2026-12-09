@@ -363,3 +363,25 @@ Prove: Giulia sulla 4 → 200 (Completato, 2026-12-09), di nuovo → 409; sulla 
 | 3 | messaggio 403 non è sua | "Puoi completare solo le tue assegnazioni" | "Non è una tua assegnazione", "Operazione non consentita su questa assegnazione" |
 | 4 | messaggio 409 stato | "Si possono completare solo le assegnazioni Assegnate o Scadute" | "L'assegnazione è già Completata o Annullata", "Assegnazione non completabile" |
 | 5 | messaggio 409 data | "Il corso non si può completare prima della data di assegnazione" | testo della traccia, "Assegnazione non ancora iniziata" |
+
+## Endpoint `PUT /api/assegnazioni-corsi/:id/annulla` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Solo Referente: `autentica` + `soloReferenti` | il Referente "può modificare o annullare una assegnazione"; il Dipendente prende 403 | – |
+| Annullare = `stato = 'Annullato'`, niente `DELETE` | l'assegnazione resta come storico per le statistiche (decisione 7) | `DELETE /api/assegnazioni-corsi/:id` |
+| Si annulla da Assegnato **e** da Scaduto (nel database sono entrambi `Assegnato`) | una scaduta non fatta si può ancora togliere dai corsi da fare | 409 sulle scadute |
+| Completato e già Annullato → 409 | un corso completato è un fatto avvenuto; annullare due volte non ha senso | 200 anche su un'assegnazione già annullata (come `/disattiva`): scartato perché la regola approvata nell'analisi è "modifica e annulla solo da Assegnato o Scaduto" (vedi CLAUDE.md) |
+| Nessun controllo sul proprietario | il Referente vede e gestisce tutte le assegnazioni | – |
+| `UPDATE ... WHERE ... AND stato = 'Assegnato'`, 0 righe → 409 | se nel frattempo è stata completata o annullata non cambia niente | `UPDATE` senza la condizione sullo stato |
+| `data_completamento` non si tocca | un'assegnazione annullabile è Assegnata, quindi la data è già vuota | metterla a `NULL` nell'`UPDATE` (inutile) |
+| Query 5.28-5.30 (le modifiche dentro `BEGIN ... ROLLBACK`) | provate senza cambiare il database | – |
+
+Prove: Laura annulla la 4 → 200 (Annullato), di nuovo → 409; Marco annulla la 3 Scaduta → 200; la 1 Completata e la 5 già Annullata → 409; Giulia → 403; dopo l'annullamento Giulia non può completare la 4 (409). Alla fine la 3 e la 4 sono tornate Assegnate (18 assegnazioni, 7 completate, 3 annullate, come nel seed).
+
+**Nomi scelti** (risposta "ok"):
+
+| # | Cosa è | Scelto | Alternative scartate |
+|---|---|---|---|
+| 1 | risultato dell'`UPDATE` | `annullata` | `risultatoAnnullamento`, `aggiornata` |
+| 2 | messaggio 409 | "Si possono annullare solo le assegnazioni Assegnate o Scadute" | "L'assegnazione è già Completata o Annullata", "Assegnazione non annullabile" |

@@ -40,10 +40,10 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | 13 | POST | `/api/assegnazioni-corsi` | sì | Referente | ✅ |
 | 14 | PUT | `/api/assegnazioni-corsi/:id` | sì | Referente | ✅ |
 | 15 | PUT | `/api/assegnazioni-corsi/:id/completa` | sì | Dipendente (solo la sua) | ✅ |
-| 16 | PUT | `/api/assegnazioni-corsi/:id/annulla` | sì | Referente | ⏳ |
+| 16 | PUT | `/api/assegnazioni-corsi/:id/annulla` | sì | Referente | ✅ |
 | 17 | GET | `/api/statistiche/academy` | sì | Referente | ⏳ |
 
-**Totale:** 17 endpoint della traccia (15 fatti, 2 da fare), più `/api/salute`.
+**Totale:** 17 endpoint della traccia (16 fatti, 1 da fare), più `/api/salute`.
 
 ---
 
@@ -195,7 +195,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | Errori | 400; 404; **403** se non è sua (o se chiama un Referente); **409** se lo stato non è Assegnato o Scaduto (es. assegnazione 1, già Completata); **409** se oggi è prima della data di assegnazione |
 | Esempio | Giulia, assegnazione 4: 200, poi una seconda volta 409 |
 
-### 16. `PUT /api/assegnazioni-corsi/:id/annulla` ⏳
+### 16. `PUT /api/assegnazioni-corsi/:id/annulla` ✅
 
 | Voce | Contenuto |
 |---|---|

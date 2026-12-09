@@ -1057,6 +1057,44 @@ app.put('/api/assegnazioni-corsi/:id/completa', autentica, soloDipendenti, async
   res.json(completata.rows[0]);
 });
 
+// PUT /api/assegnazioni-corsi/:id/annulla: il Referente annulla un'assegnazione (traccia: "modificare o annullare").
+// Niente DELETE: l'assegnazione resta come storico per le statistiche (decisione 7). Nessun corpo.
+// Si annulla da Assegnato o da Scaduto; Completato e Annullato → 409.
+// Ordine: 403 ruolo (soloReferenti) → 400 id → 404 → 409 stato.
+app.put('/api/assegnazioni-corsi/:id/annulla', autentica, soloReferenti, async function (req, res) {
+  const id = leggiId(req.params.id);
+  if (id === null) {
+    return res.status(400).json({ errore: 'Id non valido' });
+  }
+
+  const risultatoAssegnazione = await pool.query(
+    'SELECT assegnazione_id, stato FROM assegnazioni_corsi WHERE assegnazione_id = $1',
+    [id]
+  );
+  if (risultatoAssegnazione.rows.length === 0) {
+    return res.status(404).json({ errore: 'Assegnazione non trovata' });
+  }
+
+  // Scaduto non è scritto nel database: uno Scaduto è un Assegnato, quindi si può annullare.
+  if (risultatoAssegnazione.rows[0].stato !== 'Assegnato') {
+    return res.status(409).json({ errore: 'Si possono annullare solo le assegnazioni Assegnate o Scadute' });
+  }
+
+  // "AND stato = 'Assegnato'": se nel frattempo è stata completata o annullata, non cambia niente → 409.
+  const annullata = await pool.query(
+    `UPDATE assegnazioni_corsi
+     SET stato = 'Annullato'
+     WHERE assegnazione_id = $1 AND stato = 'Assegnato'
+     RETURNING assegnazione_id, corso_id, dipendente_id, data_assegnazione, data_scadenza, stato, data_completamento`,
+    [id]
+  );
+  if (annullata.rowCount === 0) {
+    return res.status(409).json({ errore: 'Si possono annullare solo le assegnazioni Assegnate o Scadute' });
+  }
+
+  res.json(annullata.rows[0]);
+});
+
 // ---------------------------------------------------------------
 // Rotte della traccia (aggiunte con /endpoint, una alla volta)
 // ---------------------------------------------------------------

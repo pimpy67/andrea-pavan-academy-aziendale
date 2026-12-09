@@ -955,6 +955,47 @@ Authorization: Bearer {{tokenReferente}}
 # Risposta attesa: 401 "Token mancante"
 PUT {{baseUrl}}/assegnazioni-corsi/6/completa
 
+### Il Referente annulla l'assegnazione 4 (Assegnato)
+# Risposta attesa: 200, "stato": "Annullato".
+# Cambia il database: per tornare al seed, in pgAdmin
+#   UPDATE assegnazioni_corsi SET stato = 'Assegnato' WHERE assegnazione_id IN (3, 4);
+PUT {{baseUrl}}/assegnazioni-corsi/4/annulla
+Authorization: Bearer {{tokenReferente}}
+
+### Il Referente annulla la 3, Scaduta (scadenza 2026-11-30)
+# Risposta attesa: 200, "stato": "Annullato"
+PUT {{baseUrl}}/assegnazioni-corsi/3/annulla
+Authorization: Bearer {{tokenReferente}}
+
+### Annulla la 1, Completata
+# Risposta attesa: 409 "Si possono annullare solo le assegnazioni Assegnate o Scadute"
+PUT {{baseUrl}}/assegnazioni-corsi/1/annulla
+Authorization: Bearer {{tokenReferente}}
+
+### Annulla la 5, già Annullata
+# Risposta attesa: 409 "Si possono annullare solo le assegnazioni Assegnate o Scadute"
+PUT {{baseUrl}}/assegnazioni-corsi/5/annulla
+Authorization: Bearer {{tokenReferente}}
+
+### Annulla con id non valido
+# Risposta attesa: 400 "Id non valido"
+PUT {{baseUrl}}/assegnazioni-corsi/abc/annulla
+Authorization: Bearer {{tokenReferente}}
+
+### Annulla un'assegnazione inesistente
+# Risposta attesa: 404 "Assegnazione non trovata"
+PUT {{baseUrl}}/assegnazioni-corsi/999/annulla
+Authorization: Bearer {{tokenReferente}}
+
+### Annulla come Dipendente (Giulia, sulla sua assegnazione 6)
+# Risposta attesa: 403 "Operazione non consentita per il tuo ruolo"
+PUT {{baseUrl}}/assegnazioni-corsi/6/annulla
+Authorization: Bearer {{tokenDipendente}}
+
+### Annulla senza token
+# Risposta attesa: 401 "Token mancante"
+PUT {{baseUrl}}/assegnazioni-corsi/6/annulla
+
 ### Rotta inesistente
 # Risposta attesa: 404 "Rotta non trovata"
 GET {{baseUrl}}/non-esiste

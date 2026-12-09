@@ -98,7 +98,8 @@ Chi si registra da `registrazione.html` diventa sempre Dipendente: i Referenti e
 | `DELETE /api/corsi/:id` (solo Referente; 409 se ha assegnazioni) | ✅ |
 | `PUT /api/corsi/:id/disattiva` (solo Referente; sempre 200, le assegnazioni non cambiano) | ✅ |
 | `PUT /api/assegnazioni-corsi/:id/completa` (solo Dipendente, solo le sue; da Assegnato o Scaduto, data di oggi) | ✅ |
+| `PUT /api/assegnazioni-corsi/:id/annulla` (solo Referente; da Assegnato o Scaduto, 409 altrimenti) | ✅ |
 | Database: `utenti`, `corsi`, `assegnazioni_corsi`, dati di prova, query di verifica | ✅ |
-| Altri endpoint della traccia | da fare: 2 su 17, elenco e ordine in `docs/endpoint.md` |
+| Altri endpoint della traccia | da fare: 1 su 17, il requisito avanzato `GET /api/statistiche/academy` (`/avanzato`) |
 | Frontend: login, registrazione, menu, `home.html` di esempio | ✅ (da adattare ai ruoli della traccia) |
 | Pagine della traccia | da fare (`/piano frontend`, poi `/pagina`) |
