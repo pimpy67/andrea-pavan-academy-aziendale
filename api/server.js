@@ -1096,6 +1096,73 @@ app.put('/api/assegnazioni-corsi/:id/annulla', autentica, soloReferenti, async f
 });
 
 // ---------------------------------------------------------------
+// Statistiche (requisito avanzato): solo Referente
+// ---------------------------------------------------------------
+
+// Per mese e categoria: assegnazioni, completamenti e percentuale (decisioni della sezione 7 dell'analisi).
+// - il mese è quello della data di assegnazione: ogni assegnazione cade in un mese solo;
+// - le annullate non contano; le scadute contano come assegnate e non completate;
+// - ::int e ::float fanno arrivare i numeri come numeri nel JSON (count e round darebbero testo);
+// - i nomi tra virgolette restano in camelCase, come nell'esempio della traccia.
+const SELECT_STATISTICHE = `
+  SELECT to_char(a.data_assegnazione, 'YYYY-MM') AS mese,
+         c.categoria,
+         count(*)::int AS "numeroAssegnazioni",
+         sum(CASE WHEN a.stato = 'Completato' THEN 1 ELSE 0 END)::int AS "numeroCompletamenti",
+         round(sum(CASE WHEN a.stato = 'Completato' THEN 1 ELSE 0 END) * 100.0 / count(*), 2)::float
+           AS "percentualeCompletamento"
+  FROM assegnazioni_corsi a
+  JOIN corsi c ON c.corso_id = a.corso_id`;
+
+// GET /api/statistiche/academy?mese=AAAA-MM&categoria=...&dipendente_id=...: filtri tutti facoltativi.
+// Un gruppo senza assegnazioni non compare (niente divisione per zero); nessun dato → [].
+app.get('/api/statistiche/academy', autentica, soloReferenti, async function (req, res) {
+  const filtroMese = req.query.mese;
+  const filtroCategoria = req.query.categoria;
+  const filtroDipendenteId = req.query.dipendente_id;
+  // Le annullate sono escluse sempre: la prima condizione non dipende dai filtri.
+  const condizioni = ["a.stato <> 'Annullato'"];
+  const valori = [];
+
+  if (filtroMese !== undefined && filtroMese !== '') {
+    // "2026-09" è un mese valido se "2026-09-01" è una data valida: così "2026-13" e "settembre" danno 400.
+    if (typeof filtroMese !== 'string' || !dataValida(filtroMese + '-01')) {
+      return res.status(400).json({ errore: 'Il filtro mese deve essere nel formato AAAA-MM' });
+    }
+    valori.push(filtroMese);
+    condizioni.push("to_char(a.data_assegnazione, 'YYYY-MM') = $" + valori.length);
+  }
+
+  if (filtroCategoria !== undefined && filtroCategoria !== '') {
+    if (typeof filtroCategoria !== 'string') {
+      return res.status(400).json({ errore: 'Il filtro categoria non è valido' });
+    }
+    valori.push(filtroCategoria);
+    condizioni.push('c.categoria = $' + valori.length);
+  }
+
+  if (filtroDipendenteId !== undefined && filtroDipendenteId !== '') {
+    const dipendenteId = leggiId(filtroDipendenteId);
+    if (dipendenteId === null) {
+      return res.status(400).json({ errore: 'Il filtro dipendente_id non è valido' });
+    }
+    valori.push(dipendenteId);
+    condizioni.push('a.dipendente_id = $' + valori.length);
+  }
+
+  // Nel testo della query entrano solo parti scritte qui; i valori del client passano dai segnaposto.
+  const testoQuery =
+    SELECT_STATISTICHE +
+    ' WHERE ' +
+    condizioni.join(' AND ') +
+    " GROUP BY to_char(a.data_assegnazione, 'YYYY-MM'), c.categoria" +
+    ' ORDER BY mese, c.categoria';
+
+  const risultato = await pool.query(testoQuery, valori);
+  res.json(risultato.rows);
+});
+
+// ---------------------------------------------------------------
 // Rotte della traccia (aggiunte con /endpoint, una alla volta)
 // ---------------------------------------------------------------
 

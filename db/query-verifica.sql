@@ -608,3 +608,40 @@ SET stato = 'Annullato'
 WHERE assegnazione_id = 1 AND stato = 'Assegnato'
 RETURNING assegnazione_id;
 ROLLBACK;
+
+-- 5.31 GET /api/statistiche/academy – senza filtri. Annullate escluse, mese della data di assegnazione.
+--      Atteso (calcolato a mano dal seed): 7 righe, ordinate per mese e categoria
+--        2026-09 Informatica 3/2 66.67 · 2026-09 Sicurezza 3/2 66.67 · 2026-10 Informatica 3/2 66.67
+--        2026-10 Soft skill 1/0 0 · 2026-11 Compliance 2/1 50 · 2026-12 Informatica 1/0 0 · 2026-12 Sicurezza 2/0 0
+--      (2026-11 Soft skill non c'è: la sua unica assegnazione, la 5, è annullata)
+SELECT to_char(a.data_assegnazione, 'YYYY-MM') AS mese,
+       c.categoria,
+       count(*)::int AS "numeroAssegnazioni",
+       sum(CASE WHEN a.stato = 'Completato' THEN 1 ELSE 0 END)::int AS "numeroCompletamenti",
+       round(sum(CASE WHEN a.stato = 'Completato' THEN 1 ELSE 0 END) * 100.0 / count(*), 2)::float
+         AS "percentualeCompletamento"
+FROM assegnazioni_corsi a
+JOIN corsi c ON c.corso_id = a.corso_id
+WHERE a.stato <> 'Annullato'
+GROUP BY to_char(a.data_assegnazione, 'YYYY-MM'), c.categoria
+ORDER BY mese, c.categoria;
+
+-- 5.32 GET /api/statistiche/academy?mese=2026-09&categoria=Sicurezza   Atteso: 1 riga, 3 / 2 / 66.67
+SELECT to_char(a.data_assegnazione, 'YYYY-MM') AS mese,
+       c.categoria,
+       count(*)::int AS "numeroAssegnazioni",
+       sum(CASE WHEN a.stato = 'Completato' THEN 1 ELSE 0 END)::int AS "numeroCompletamenti",
+       round(sum(CASE WHEN a.stato = 'Completato' THEN 1 ELSE 0 END) * 100.0 / count(*), 2)::float
+         AS "percentualeCompletamento"
+FROM assegnazioni_corsi a
+JOIN corsi c ON c.corso_id = a.corso_id
+WHERE a.stato <> 'Annullato' AND to_char(a.data_assegnazione, 'YYYY-MM') = '2026-09' AND c.categoria = 'Sicurezza'
+GROUP BY to_char(a.data_assegnazione, 'YYYY-MM'), c.categoria
+ORDER BY mese, c.categoria;
+
+-- 5.33 GET /api/statistiche/academy?dipendente_id=6 (Paolo, senza assegnazioni)   Atteso: 0 righe
+SELECT to_char(a.data_assegnazione, 'YYYY-MM') AS mese, c.categoria, count(*)::int AS "numeroAssegnazioni"
+FROM assegnazioni_corsi a
+JOIN corsi c ON c.corso_id = a.corso_id
+WHERE a.stato <> 'Annullato' AND a.dipendente_id = 6
+GROUP BY to_char(a.data_assegnazione, 'YYYY-MM'), c.categoria;

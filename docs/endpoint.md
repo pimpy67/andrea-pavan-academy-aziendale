@@ -41,9 +41,9 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | 14 | PUT | `/api/assegnazioni-corsi/:id` | sì | Referente | ✅ |
 | 15 | PUT | `/api/assegnazioni-corsi/:id/completa` | sì | Dipendente (solo la sua) | ✅ |
 | 16 | PUT | `/api/assegnazioni-corsi/:id/annulla` | sì | Referente | ✅ |
-| 17 | GET | `/api/statistiche/academy` | sì | Referente | ⏳ |
+| 17 | GET | `/api/statistiche/academy` | sì | Referente | ✅ |
 
-**Totale:** 17 endpoint della traccia (16 fatti, 1 da fare), più `/api/salute`.
+**Totale:** 17 endpoint della traccia (17 fatti, 0 da fare), più `/api/salute`.
 
 ---
 
@@ -204,7 +204,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | Risposta OK | 200, l'assegnazione con stato `Annullato` |
 | Errori | 400, 404, 401, 403; **409** se è Completata o già Annullata (es. assegnazione 5) |
 
-### 17. `GET /api/statistiche/academy` ⏳ (requisito avanzato)
+### 17. `GET /api/statistiche/academy` ✅ (requisito avanzato)
 
 | Voce | Contenuto |
 |---|---|
@@ -212,7 +212,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | Input | query facoltative: `mese` (`AAAA-MM`), `categoria`, `dipendente_id` |
 | Risposta OK | 200, array `{ mese, categoria, numeroAssegnazioni, numeroCompletamenti, percentualeCompletamento }` come nell'esempio della traccia. Esempio: `?mese=2026-09&categoria=Sicurezza` → 3 assegnate, 2 completate, 66.67 |
 | Errori | 400 filtri non validi, 401, 403 |
-| Nota | le regole di conteggio (mese di assegnazione, annullate escluse...) si confermano con `/avanzato` prima del codice (sezione 7 dell'analisi) |
+| Nota | regole di conteggio approvate con `/avanzato` (sezione 7 dell'analisi): mese della data di assegnazione, annullate escluse, percentuale con 2 decimali come numero; nessun grafico. Spiegazione della query in `docs/spiegazioni/requisito-avanzato.md` |
 
 ---
 

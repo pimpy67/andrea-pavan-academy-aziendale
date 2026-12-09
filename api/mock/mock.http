@@ -996,6 +996,64 @@ Authorization: Bearer {{tokenDipendente}}
 # Risposta attesa: 401 "Token mancante"
 PUT {{baseUrl}}/assegnazioni-corsi/6/annulla
 
+### Statistiche senza filtri (Referente)
+# Risposta attesa: 200, 7 righe in ordine di mese e categoria; le annullate (5, 17, 18) non contano:
+#   2026-09 Informatica 3/2 66.67 · 2026-09 Sicurezza 3/2 66.67 · 2026-10 Informatica 3/2 66.67
+#   2026-10 Soft skill 1/0 0 · 2026-11 Compliance 2/1 50 · 2026-12 Informatica 1/0 0 · 2026-12 Sicurezza 2/0 0
+GET {{baseUrl}}/statistiche/academy
+Authorization: Bearer {{tokenReferente}}
+
+### Statistiche di settembre per la Sicurezza (l'esempio della traccia)
+# Risposta attesa: 200 [{ "mese": "2026-09", "categoria": "Sicurezza", "numeroAssegnazioni": 3,
+#   "numeroCompletamenti": 2, "percentualeCompletamento": 66.67 }]
+GET {{baseUrl}}/statistiche/academy?mese=2026-09&categoria=Sicurezza
+Authorization: Bearer {{tokenReferente}}
+
+### Statistiche di Giulia (dipendente 3)
+# Risposta attesa: 200, 5 righe: 2026-09 Informatica 1/1 100 · 2026-09 Sicurezza 1/1 100
+#   2026-10 Informatica 1/0 0 · 2026-11 Compliance 1/0 0 · 2026-12 Sicurezza 1/0 0 (la 5, annullata, non c'è)
+GET {{baseUrl}}/statistiche/academy?dipendente_id=3
+Authorization: Bearer {{tokenReferente}}
+
+### Statistiche di novembre (la Soft skill non c'è: la sua unica assegnazione è annullata)
+# Risposta attesa: 200, 1 riga: 2026-11 Compliance 2/1 50
+GET {{baseUrl}}/statistiche/academy?mese=2026-11
+Authorization: Bearer {{tokenReferente}}
+
+### Statistiche di Paolo (dipendente 6, senza assegnazioni)
+# Risposta attesa: 200 []
+GET {{baseUrl}}/statistiche/academy?dipendente_id=6
+Authorization: Bearer {{tokenReferente}}
+
+### Statistiche con il mese 13
+# Risposta attesa: 400 "Il filtro mese deve essere nel formato AAAA-MM"
+GET {{baseUrl}}/statistiche/academy?mese=2026-13
+Authorization: Bearer {{tokenReferente}}
+
+### Statistiche con il mese scritto in lettere
+# Risposta attesa: 400 "Il filtro mese deve essere nel formato AAAA-MM"
+GET {{baseUrl}}/statistiche/academy?mese=settembre
+Authorization: Bearer {{tokenReferente}}
+
+### Statistiche con dipendente_id non valido
+# Risposta attesa: 400 "Il filtro dipendente_id non è valido"
+GET {{baseUrl}}/statistiche/academy?dipendente_id=abc
+Authorization: Bearer {{tokenReferente}}
+
+### Statistiche con la categoria ripetuta
+# Risposta attesa: 400 "Il filtro categoria non è valido"
+GET {{baseUrl}}/statistiche/academy?categoria=Sicurezza&categoria=Informatica
+Authorization: Bearer {{tokenReferente}}
+
+### Statistiche come Dipendente
+# Risposta attesa: 403 "Operazione non consentita per il tuo ruolo"
+GET {{baseUrl}}/statistiche/academy
+Authorization: Bearer {{tokenDipendente}}
+
+### Statistiche senza token
+# Risposta attesa: 401 "Token mancante"
+GET {{baseUrl}}/statistiche/academy
+
 ### Rotta inesistente
 # Risposta attesa: 404 "Rotta non trovata"
 GET {{baseUrl}}/non-esiste

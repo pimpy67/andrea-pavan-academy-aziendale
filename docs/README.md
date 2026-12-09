@@ -32,3 +32,4 @@ Gli esempi delle spiegazioni usano una traccia inventata (prenotazioni di una sa
 |---|---|
 | `input-della-richiesta.md` | `req.params`, `req.query`, `req.body`, `req.utente` e quando usare `$1` |
 | `perche-endpoint.md` | Perché quei ruoli e quei codici (400, 401, 403, 404, 409) |
+| `requisito-avanzato.md` | La query delle statistiche dell'Academy, passo per passo, con i dati del seed |

@@ -194,7 +194,7 @@ Stati del corso: **attivo** / **non attivo**. Un corso non attivo non compare ne
 
 **Cosa chiede:** una pagina, solo per il Referente, che mostri per **mese e categoria** il numero di corsi assegnati, il numero di completati e la percentuale di completamento, con filtri per mese (o periodo), categoria e dipendente. Endpoint di esempio: `GET /api/statistiche/academy?mese=2026-05&categoria=Sicurezza`, risposta con `mese`, `categoria`, `numeroAssegnazioni`, `numeroCompletamenti`, `percentualeCompletamento`.
 
-**Decisioni da prendere** (le mie proposte, da confermare con `/avanzato`):
+**Decisioni approvate** con `/avanzato` il 9/12/2026 (tutte le proposte, risposta "ok"):
 
 | Decisione | Proposta | Motivo |
 |---|---|---|
@@ -207,7 +207,9 @@ Stati del corso: **attivo** / **non attivo**. Un corso non attivo non compare ne
 | Validazione filtri | `mese` non `AAAA-MM` o mese 13 → 400; `dipendente_id` non intero → 400 | validazione lato server di ogni input |
 | Ordinamento | mese crescente, poi categoria alfabetica | tabella facile da leggere |
 | Formato nomi | camelCase come nell'esempio della traccia | la traccia lo mostra così |
-| Grafico | la traccia lo dice facoltativo: si decide con `/avanzato`; se si fa, barra in CSS senza librerie | "opzionalmente grafica" |
+| Grafico | **non si fa** (scelta dell'utente) | la traccia lo dice facoltativo ("opzionalmente grafica") |
+| Numeri nel JSON | `count(*)::int`, completamenti con `sum(CASE ...)::int`, percentuale con `round(..., 2)::float` | come nell'esempio della traccia, numeri e non testi |
+| Validazione del mese | `dataValida(mese + '-01')`: riusa la funzione delle date | niente funzione nuova; "2026-13" e "settembre" danno 400 |
 
 ---
 

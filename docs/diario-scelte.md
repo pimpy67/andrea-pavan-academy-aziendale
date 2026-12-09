@@ -385,3 +385,32 @@ Prove: Laura annulla la 4 → 200 (Annullato), di nuovo → 409; Marco annulla l
 |---|---|---|---|
 | 1 | risultato dell'`UPDATE` | `annullata` | `risultatoAnnullamento`, `aggiornata` |
 | 2 | messaggio 409 | "Si possono annullare solo le assegnazioni Assegnate o Scadute" | "L'assegnazione è già Completata o Annullata", "Assegnazione non annullabile" |
+
+## Requisito avanzato `GET /api/statistiche/academy` (9/12/2026)
+
+Decisioni della sezione 7 dell'analisi approvate dall'utente ("ok"), **senza grafico** (la traccia lo dice facoltativo).
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Mese = mese della `data_assegnazione` | ogni assegnazione cade in un mese solo; i completati si contano tra le assegnate di quel mese, quindi la percentuale non supera il 100% | mese della `data_completamento` (i completati di un mese non sarebbero tra le assegnate dello stesso mese) |
+| Annullate escluse sempre (`a.stato <> 'Annullato'`, prima condizione fissa) | non sono più da fare: abbasserebbero la percentuale | contarle come non completate |
+| Scadute contate come assegnate non completate | nel database sono `Assegnato`, ed è giusto che pesino | – |
+| Numeri come numeri nel JSON: `count(*)::int`, `sum(CASE ...)::int`, `round(... * 100.0 / count(*), 2)::float` | PostgreSQL manderebbe `count` (bigint) e `round` (numeric) come testo; la traccia mostra numeri | `Number(...)` in JavaScript riga per riga (più codice) |
+| Completamenti con `sum(CASE WHEN a.stato = 'Completato' THEN 1 ELSE 0 END)` | il `CASE` è già usato nel progetto | `count(*) FILTER (WHERE ...)` |
+| `* 100.0` e non `* 100` | con due interi la divisione darebbe un intero (2 * 100 / 3 = 66) | – |
+| Filtro `mese` validato con `dataValida(filtroMese + '-01')` | riusa la funzione delle date: "2026-13", "2026-9", "settembre" → 400 | una funzione nuova `meseValido` |
+| Confronto del mese con `to_char(a.data_assegnazione, 'YYYY-MM') = $1` | la stessa espressione del `SELECT` e del `GROUP BY`: si legge subito | un intervallo `>= primo giorno AND < primo del mese dopo` |
+| `dipendente_id` non esistente o senza assegnazioni → `[]` (200) | è un filtro, non una risorsa: nessun dato non è un errore | 404 "Dipendente non trovato" |
+| Ordinamento per mese e poi categoria | tabella facile da leggere | – |
+| Solo Referente (`soloReferenti`) | "visualizzare statistiche" è del Referente | – |
+| Query 5.31-5.33 in `db/query-verifica.sql` | provate prima con valori fissi | – |
+
+Risultati calcolati a mano dal seed e confrontati con l'API (uguali): settembre + Sicurezza = assegnazioni 1, 7, 13 → 3 / 2 / 66.67; novembre = solo Compliance (4 e 10, la 17 è annullata) → 2 / 1 / 50, la Soft skill di novembre non c'è (la 5 è annullata); totale senza filtri 15 assegnazioni (18 − 3 annullate) e 7 completamenti; Paolo → `[]`.
+
+**Nomi scelti** (proposte prese come "ok": la risposta dell'utente non sceglieva riga per riga):
+
+| # | Cosa è | Scelto | Alternative scartate |
+|---|---|---|---|
+| 1 | testo fisso della query | `SELECT_STATISTICHE` | `QUERY_STATISTICHE`, `SELECT_STATISTICHE_ACADEMY` |
+| 2 | filtro mese | `filtroMese` | `meseRichiesto`, `filtroPeriodo` |
+| 3 | messaggio 400 del mese | "Il filtro mese deve essere nel formato AAAA-MM" | "Il filtro mese non è valido", "Mese non valido (AAAA-MM)" |
