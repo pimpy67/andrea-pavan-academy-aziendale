@@ -84,3 +84,34 @@ Dettagli completi e diagramma ER: `docs/modello-dati.md`.
 | Query 3.1 di `db/query-verifica.sql` con la colonna `ruolo` in più | serve a `formattaUtente` | – |
 
 **Nomi scelti:** nessun nome nuovo. Riusati `risultato`, `formattaUtente`, `autentica`, `soloReferenti` e i campi del JSON di `/me`.
+
+## Endpoint `GET /api/corsi` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Solo Referente: `autentica` + `soloReferenti` | la traccia dà la gestione del catalogo solo al Referente; il Dipendente non vede il catalogo (decisione 9) | catalogo visibile a tutti |
+| Filtri facoltativi `categoria` e `attivo` | sono i due che la traccia chiede per la lista dei corsi | altri filtri (titolo, obbligatorio): non richiesti |
+| Query costruita con due liste, `condizioni` e `valori`; il numero del segnaposto è `valori.length` | i filtri sono facoltativi; nel testo entrano solo parti scritte nel codice, i valori del client passano dai segnaposto (provata anche un'iniezione SQL: 200 `[]`) | 4 query fisse, una per combinazione di filtri; concatenare i valori nel testo (pericoloso) |
+| `attivo` accetta solo `true` o `false` (minuscolo), altrimenti 400 | validazione lato server di ogni input | accettare anche `1`, `si`, `TRUE` |
+| Filtro vuoto (`?categoria=`, `?attivo=`) = nessun filtro | è ciò che manda la voce "Tutte" di una tendina | 400 sul filtro vuoto |
+| `categoria` ripetuta nell'indirizzo → 400 | Express la passa come lista, non come testo | usare il primo valore |
+| Categoria uguale esatta | nella pagina arriva da una tendina con i valori veri | `ILIKE` (ricerca parziale): non richiesta |
+| Risposta con le colonne così come sono (`risultato.rows`) | nomi delle colonne nelle risposte (regola di `docs/endpoint.md`) | una funzione `formattaCorso` |
+| `SELECT_CORSI` come testo fisso | si riusa per `GET /api/corsi/:id` | ripetere le colonne in ogni rotta |
+| Ordine per titolo | catalogo facile da leggere | ordine per id |
+| Query 5.1 e 5.2 in `db/query-verifica.sql` (filtri insieme, nessun filtro) | 3.2 e 3.3 provavano già i filtri da soli | – |
+
+**Nomi scelti:**
+
+| # | Cosa è | Scelto | Alternative scartate |
+|---|---|---|---|
+| 1 | testo fisso con la SELECT dei corsi | `SELECT_CORSI` | `COLONNE_CORSI`, `QUERY_CORSI` |
+| 2 | lista delle condizioni del WHERE | `condizioni` | `filtri`, `partiWhere` |
+| 3 | lista dei valori per i segnaposto | `valori` | `parametri`, `valoriFiltri` |
+| 4 | testo completo della query | `testoQuery` | `sql`, `query` |
+| 5 | filtro categoria dalla query string | `filtroCategoria` (scelta dell'utente) | `categoria`, `categoriaCercata` |
+| 6 | filtro attivo dalla query string | `filtroAttivo` (scelta dell'utente) | `attivo`, `testoAttivo` |
+| 7 | messaggio 400 per attivo | "Il filtro attivo deve essere true o false" | "Valore di attivo non valido", "Filtro attivo non valido: usa true o false" |
+| 8 | messaggio 400 per categoria | "Il filtro categoria non è valido" | "Categoria non valida", "Indica una sola categoria" |
+
+**Convenzione decisa dall'utente:** d'ora in poi le variabili che leggono un filtro dalla query string si chiamano `filtro` + nome (`filtroStato`, `filtroCorsoId`, `filtroDipendenteId`, `filtroMese`...).

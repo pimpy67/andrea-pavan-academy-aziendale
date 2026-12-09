@@ -398,6 +398,56 @@ app.get('/api/utenti/dipendenti', autentica, soloReferenti, async function (req,
 });
 
 // ---------------------------------------------------------------
+// Corsi (catalogo): solo Referente
+// ---------------------------------------------------------------
+
+// Colonne del corso scritte una per una: le stesse per l'elenco e per il dettaglio.
+const SELECT_CORSI = `
+  SELECT corso_id, titolo, descrizione, categoria, durata_ore, obbligatorio, attivo
+  FROM corsi`;
+
+// GET /api/corsi: catalogo, con i filtri facoltativi della traccia ?categoria=...&attivo=true|false.
+// Il Dipendente non vede il catalogo (decisione 9 dell'analisi): 403 da soloReferenti.
+app.get('/api/corsi', autentica, soloReferenti, async function (req, res) {
+  const filtroCategoria = req.query.categoria;
+  const filtroAttivo = req.query.attivo;
+  const condizioni = [];
+  const valori = [];
+
+  // Filtro vuoto (?categoria=) = nessun filtro: è ciò che manda la voce "Tutte" di una tendina.
+  if (filtroCategoria !== undefined && filtroCategoria !== '') {
+    // Un parametro ripetuto (?categoria=A&categoria=B) arriva come lista, non come testo.
+    if (typeof filtroCategoria !== 'string') {
+      return res.status(400).json({ errore: 'Il filtro categoria non è valido' });
+    }
+    valori.push(filtroCategoria);
+    // Il numero del segnaposto è la posizione del valore nella lista: $1, $2...
+    condizioni.push('categoria = $' + valori.length);
+  }
+
+  if (filtroAttivo !== undefined && filtroAttivo !== '') {
+    if (filtroAttivo === 'true') {
+      valori.push(true);
+    } else if (filtroAttivo === 'false') {
+      valori.push(false);
+    } else {
+      return res.status(400).json({ errore: 'Il filtro attivo deve essere true o false' });
+    }
+    condizioni.push('attivo = $' + valori.length);
+  }
+
+  // Nel testo della query entrano solo parti scritte qui; i valori del client passano dai segnaposto.
+  let testoQuery = SELECT_CORSI;
+  if (condizioni.length > 0) {
+    testoQuery = testoQuery + ' WHERE ' + condizioni.join(' AND ');
+  }
+  testoQuery = testoQuery + ' ORDER BY titolo';
+
+  const risultato = await pool.query(testoQuery, valori);
+  res.json(risultato.rows);
+});
+
+// ---------------------------------------------------------------
 // Rotte della traccia (aggiunte con /endpoint, una alla volta)
 // ---------------------------------------------------------------
 

@@ -164,6 +164,50 @@ GET {{baseUrl}}/utenti/dipendenti
 GET {{baseUrl}}/utenti/dipendenti
 Authorization: Bearer token.falso.davvero
 
+### Catalogo corsi come Referente, senza filtri
+# Risposta attesa: 200, 8 corsi in ordine di titolo (anche il 7, non attivo)
+GET {{baseUrl}}/corsi
+Authorization: Bearer {{tokenReferente}}
+
+### Catalogo corsi filtrato per categoria
+# Risposta attesa: 200, 3 corsi: Cybersecurity (4), Excel avanzato (3), Posta elettronica (7)
+GET {{baseUrl}}/corsi?categoria=Informatica
+Authorization: Bearer {{tokenReferente}}
+
+### Catalogo corsi: solo i non attivi
+# Risposta attesa: 200, 1 corso: Posta elettronica con il vecchio gestionale (7)
+GET {{baseUrl}}/corsi?attivo=false
+Authorization: Bearer {{tokenReferente}}
+
+### Catalogo corsi con i due filtri insieme
+# Risposta attesa: 200, 2 corsi: Cybersecurity (4) ed Excel avanzato (3)
+GET {{baseUrl}}/corsi?categoria=Informatica&attivo=true
+Authorization: Bearer {{tokenReferente}}
+
+### Catalogo corsi con una categoria che non c'è
+# Risposta attesa: 200 [] (elenco vuoto, non è un errore)
+GET {{baseUrl}}/corsi?categoria=Cucina
+Authorization: Bearer {{tokenReferente}}
+
+### Catalogo corsi con il filtro attivo sbagliato
+# Risposta attesa: 400 "Il filtro attivo deve essere true o false"
+GET {{baseUrl}}/corsi?attivo=forse
+Authorization: Bearer {{tokenReferente}}
+
+### Catalogo corsi con la categoria ripetuta
+# Risposta attesa: 400 "Il filtro categoria non è valido"
+GET {{baseUrl}}/corsi?categoria=Sicurezza&categoria=Informatica
+Authorization: Bearer {{tokenReferente}}
+
+### Catalogo corsi come Dipendente
+# Risposta attesa: 403 "Operazione non consentita per il tuo ruolo"
+GET {{baseUrl}}/corsi
+Authorization: Bearer {{tokenDipendente}}
+
+### Catalogo corsi senza token
+# Risposta attesa: 401 "Token mancante"
+GET {{baseUrl}}/corsi
+
 ### Rotta inesistente
 # Risposta attesa: 404 "Rotta non trovata"
 GET {{baseUrl}}/non-esiste

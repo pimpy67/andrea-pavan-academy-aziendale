@@ -330,3 +330,20 @@ ROLLBACK;
 BEGIN;
 DELETE FROM utenti WHERE utente_id = 3;
 ROLLBACK;
+
+-- =====================================================================
+-- 5. QUERY DEGLI ENDPOINT, scritte come le costruisce la rotta
+-- =====================================================================
+
+-- 5.1 GET /api/corsi?categoria=Informatica&attivo=true – i due filtri insieme.
+--     Nella rotta: 'Informatica' → $1, true → $2 (le condizioni si aggiungono solo se il filtro c'è).
+--     Atteso: 2 righe, "Cybersecurity: riconoscere il phishing" (4) ed "Excel avanzato" (3); il corso 7 no, è non attivo
+SELECT corso_id, titolo, descrizione, categoria, durata_ore, obbligatorio, attivo
+FROM corsi
+WHERE categoria = 'Informatica' AND attivo = true
+ORDER BY titolo;
+
+-- 5.2 GET /api/corsi senza filtri.   Atteso: 8 righe (tutti i corsi, anche il 7 non attivo), in ordine di titolo
+SELECT corso_id, titolo, categoria, durata_ore, obbligatorio, attivo
+FROM corsi
+ORDER BY titolo;

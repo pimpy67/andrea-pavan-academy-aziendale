@@ -29,7 +29,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | 2 | POST | `/api/utenti/login` | no | ospite | ✅ |
 | 3 | GET | `/api/utenti/me` | sì | tutti | ✅ |
 | 4 | GET | `/api/utenti/dipendenti` | sì | Referente | ✅ |
-| 5 | GET | `/api/corsi` | sì | Referente | ⏳ |
+| 5 | GET | `/api/corsi` | sì | Referente | ✅ |
 | 6 | GET | `/api/corsi/:id` | sì | Referente | ⏳ |
 | 7 | POST | `/api/corsi` | sì | Referente | ⏳ |
 | 8 | PUT | `/api/corsi/:id` | sì | Referente | ⏳ |
@@ -43,7 +43,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | 16 | PUT | `/api/assegnazioni-corsi/:id/annulla` | sì | Referente | ⏳ |
 | 17 | GET | `/api/statistiche/academy` | sì | Referente | ⏳ |
 
-**Totale:** 17 endpoint della traccia (4 fatti, 13 da fare), più `/api/salute`.
+**Totale:** 17 endpoint della traccia (5 fatti, 12 da fare), più `/api/salute`.
 
 ---
 
@@ -83,14 +83,14 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | Sicurezza | mai `password_hash`; i Referenti non compaiono |
 | Nota | va dichiarato dopo `/me` e **prima** di un eventuale `/api/utenti/:id` (che la traccia non chiede, quindi non c'è) |
 
-### 5. `GET /api/corsi` ⏳
+### 5. `GET /api/corsi` ✅
 
 | Voce | Contenuto |
 |---|---|
 | Ruoli | Referente |
 | Input | query facoltative: `categoria` (testo), `attivo` (`true` / `false`) |
 | Risposta OK | 200, array di corsi (`corso_id`, `titolo`, `descrizione`, `categoria`, `durata_ore`, `obbligatorio`, `attivo`) ordinati per titolo. Esempio: `?categoria=Sicurezza` → corsi 1 e 2; `?attivo=false` → corso 7 |
-| Errori | 400 se `attivo` non è `true` né `false`; 401, 403 |
+| Errori | 400 se `attivo` non è `true` né `false` ("Il filtro attivo deve essere true o false") o se `categoria` è ripetuta ("Il filtro categoria non è valido"); 401, 403. Un filtro vuoto (`?categoria=`) vale come nessun filtro; una categoria che non c'è dà `[]` |
 | Sicurezza | il Dipendente non vede il catalogo (decisione 9) |
 
 ### 6. `GET /api/corsi/:id` ⏳
