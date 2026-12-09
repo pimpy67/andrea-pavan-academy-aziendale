@@ -98,7 +98,7 @@ ORDER BY c.corso_id;
 
 -- 3.1 GET /api/utenti/dipendenti – elenco dei dipendenti, senza hash.
 --     Atteso: 4 righe: Conti Sara, Esposito Paolo, Rossi Giulia, Verdi Luca
-SELECT utente_id, nome, cognome, email
+SELECT utente_id, nome, cognome, email, ruolo
 FROM utenti
 WHERE ruolo = 'Dipendente'
 ORDER BY cognome, nome;

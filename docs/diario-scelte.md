@@ -70,3 +70,17 @@ Dettagli completi e diagramma ER: `docs/modello-dati.md`.
 | Hash bcrypt generati con `bcryptjs` (costo 12), uno diverso per utente | password vera e verificabile al login | un solo hash copiato per tutti |
 | `soloResponsabili` rinominato `soloReferenti` | il ruolo della traccia è Referente (nome deciso nell'analisi) | tenere il nome dello scheletro |
 | Registrazione, login e `/me` lasciati come nello scheletro | le colonne di `utenti` non cambiano; il ruolo lo mette il DEFAULT (Dipendente) | – |
+
+## Endpoint `GET /api/utenti/dipendenti` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Solo Referente: `autentica` + `soloReferenti` | la traccia dà "visualizzare l'elenco dei dipendenti" solo al Referente Academy | aperto anche al Dipendente |
+| Solo gli utenti con ruolo `Dipendente` (`WHERE ruolo = $1` con `'Dipendente'`) | è l'elenco dei dipendenti; i Referenti non si assegnano corsi | tutti gli utenti |
+| Risposta con `formattaUtente` (`id`, `nome`, `cognome`, `email`, `ruolo`) | riuso della funzione dello scheletro: stessi campi di `/me`, mai `password_hash` | una funzione nuova con nomi di colonna (`utente_id`) |
+| Ordine per cognome e nome | elenco facile da leggere e da usare nelle tendine | ordine per id |
+| Nessun filtro in query string | la traccia non ne chiede per l'elenco dei dipendenti | ricerca per nome |
+| Percorso fisso dichiarato subito dopo `/me` | le rotte fisse vanno prima di un eventuale `/api/utenti/:id` | – |
+| Query 3.1 di `db/query-verifica.sql` con la colonna `ruolo` in più | serve a `formattaUtente` | – |
+
+**Nomi scelti:** nessun nome nuovo. Riusati `risultato`, `formattaUtente`, `autentica`, `soloReferenti` e i campi del JSON di `/me`.

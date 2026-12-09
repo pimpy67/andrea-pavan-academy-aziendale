@@ -144,6 +144,26 @@ GET {{baseUrl}}/utenti/me
 GET {{baseUrl}}/utenti/me
 Authorization: Bearer token.falso.davvero
 
+### Elenco dei dipendenti come Referente
+# Risposta attesa: 200, 4 dipendenti in ordine di cognome: Conti Sara (5), Esposito Paolo (6),
+# Rossi Giulia (3), Verdi Luca (4); nessun Referente, nessun password_hash
+GET {{baseUrl}}/utenti/dipendenti
+Authorization: Bearer {{tokenReferente}}
+
+### Elenco dei dipendenti come Dipendente
+# Risposta attesa: 403 "Operazione non consentita per il tuo ruolo"
+GET {{baseUrl}}/utenti/dipendenti
+Authorization: Bearer {{tokenDipendente}}
+
+### Elenco dei dipendenti senza token
+# Risposta attesa: 401 "Token mancante"
+GET {{baseUrl}}/utenti/dipendenti
+
+### Elenco dei dipendenti con token falso
+# Risposta attesa: 401 "Token non valido"
+GET {{baseUrl}}/utenti/dipendenti
+Authorization: Bearer token.falso.davvero
+
 ### Rotta inesistente
 # Risposta attesa: 404 "Rotta non trovata"
 GET {{baseUrl}}/non-esiste

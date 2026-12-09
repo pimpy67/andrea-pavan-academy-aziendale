@@ -385,6 +385,18 @@ app.get('/api/utenti/me', autentica, async function (req, res) {
   res.json(formattaUtente(risultato.rows[0]));
 });
 
+// GET /api/utenti/dipendenti: elenco dei dipendenti, solo per il Referente (la traccia: "visualizzare l'elenco
+// dei dipendenti"). Percorso fisso: va prima di un eventuale /api/utenti/:id. I Referenti non compaiono.
+app.get('/api/utenti/dipendenti', autentica, soloReferenti, async function (req, res) {
+  const risultato = await pool.query(
+    'SELECT utente_id, nome, cognome, email, ruolo FROM utenti WHERE ruolo = $1 ORDER BY cognome, nome',
+    ['Dipendente']
+  );
+
+  // formattaUtente sceglie i campi da mandare: mai password_hash.
+  res.json(risultato.rows.map(formattaUtente));
+});
+
 // ---------------------------------------------------------------
 // Rotte della traccia (aggiunte con /endpoint, una alla volta)
 // ---------------------------------------------------------------
