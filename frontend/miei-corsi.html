@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>I miei corsi – Academy aziendale</title>
+  <script>if (localStorage.getItem("tema") === "scuro") { document.documentElement.dataset.tema = "scuro"; }</script>
+  <link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+  <nav id="menu" class="menu"></nav>
+
+  <!-- I corsi assegnati al Dipendente collegato, con i filtri della traccia
+       (stato, categoria, scadenza) e il pulsante "Completa". -->
+  <main>
+    <section class="riquadro">
+      <h1>I miei corsi</h1>
+
+      <div id="modulo-filtri" class="azioni">
+        <div class="campo campo-filtro">
+          <label for="filtro-stato">Stato</label>
+          <!-- Con "Completato" si vedono i corsi completati, con "Assegnato" e "Scaduto" quelli ancora da fare. -->
+          <select id="filtro-stato">
+            <option value="">Tutti</option>
+            <option value="Assegnato">Assegnato</option>
+            <option value="Scaduto">Scaduto</option>
+            <option value="Completato">Completato</option>
+            <option value="Annullato">Annullato</option>
+          </select>
+        </div>
+        <div class="campo campo-filtro">
+          <label for="filtro-categoria">Categoria</label>
+          <select id="filtro-categoria">
+            <option value="">Tutte</option>
+          </select>
+        </div>
+        <div class="campo campo-filtro">
+          <label for="filtro-scadenza-entro">Scadenza entro il</label>
+          <input id="filtro-scadenza-entro" type="date">
+        </div>
+      </div>
+
+      <p id="messaggio" class="messaggio" hidden></p>
+
+      <div class="tabella-contenitore">
+        <table class="tabella-schede">
+          <thead>
+            <tr>
+              <th>Corso</th>
+              <th>Categoria</th>
+              <th>Durata</th>
+              <th>Assegnato il</th>
+              <th>Scadenza</th>
+              <th>Stato</th>
+              <th>Completato il</th>
+              <th>Azioni</th>
+            </tr>
+          </thead>
+          <tbody id="elenco-corsi"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/miei-corsi.js"></script>
+</body>
+</html>

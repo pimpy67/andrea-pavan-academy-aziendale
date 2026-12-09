@@ -12,6 +12,7 @@ const NOME_APP = 'Academy aziendale';
 const VOCI_MENU = {
   Dipendente: [
     { testo: 'Dashboard', indirizzo: 'dashboard-dipendente.html' },
+    { testo: 'I miei corsi', indirizzo: 'miei-corsi.html' },
   ],
   Referente: [
     { testo: 'Dashboard', indirizzo: 'dashboard-referente.html' },

@@ -439,3 +439,30 @@ Risultati calcolati a mano dal seed e confrontati con l'API (uguali): settembre 
 | 4 | le liste unite | `daFare` | `scadenze`, `corsiDaFare` |
 | 5 | data o "–" (in `api.js`) | `dataOppureTrattino` (scelta dell'utente) | `dataOTrattino` (proposta), `formattaDataFacoltativa` |
 | 6 | colori degli stati spenti | `--colore-neutro`, `--colore-neutro-sfondo` | `--colore-spento`, `--colore-annullato` |
+
+## Pagina `miei-corsi.html` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Filtri della traccia: stato (i 4 stati), categoria, scadenza entro una data; si applicano appena cambia un valore | "filtrare i corsi per stato, categoria e scadenza"; con lo stato si vedono i completati e quelli da fare o scaduti | un pulsante "Filtra" |
+| Tendina delle categorie riempita **una volta sola**, al primo caricamento senza filtri (valori distinti, in ordine alfabetico) | non c'è un endpoint per le categorie (decisione 3); se si riempisse a ogni caricamento, scelta una categoria sparirebbero le altre (verifica chiesta dall'utente) | riempirla a ogni ricarica |
+| Filtri in un `<div>`, non in un `<form>` | con un solo campo di testo (la data) il tasto Invio invierebbe il form e ricaricherebbe la pagina | `<form>` con un `submit` bloccato |
+| "Completa" solo su Assegnato e Scaduto, con conferma (`confirm`) | non si torna indietro; i pulsanti non permessi non compaiono | pulsante sempre visibile e solo l'errore dell'API |
+| Dopo "Completa": prima si ricarica la tabella, poi il messaggio "Corso segnato come completato." | il caricamento cancellerebbe il messaggio mostrato prima | messaggio prima della ricarica |
+| Errore dell'API (409, 403) mostrato con il suo messaggio; il pulsante torna cliccabile | richiesta dell'utente; il backend resta la protezione vera | messaggio generico |
+| Pulsante disabilitato mentre aspetta la risposta | niente doppio clic | – |
+| `encodeURIComponent` sui valori dei filtri | una categoria con spazi o `&` non rompe l'indirizzo | concatenare il testo così com'è |
+| Voce "I miei corsi" nel menu del Dipendente | la pagina ora esiste | – |
+
+**Nomi scelti** (tutte le proposte, "ok"):
+
+| # | Cosa è | Scelto | Alternative scartate |
+|---|---|---|---|
+| 1 | id del contenitore dei filtri | `modulo-filtri` | `filtri`, `form-filtri` |
+| 2 | id dei filtri | `filtro-stato`, `filtro-categoria`, `filtro-scadenza-entro` | `scelta-stato`…, `stato`… |
+| 3 | id del `<tbody>` | `elenco-corsi` | `elenco-miei-corsi`, `righe-corsi` |
+| 4 | tendina delle categorie | `riempiCategorie` | `creaOpzioniCategorie`, `mostraCategorie` |
+| 5 | ricarica della tabella | `caricaCorsi` | `aggiornaElenco`, `mostraCorsi` |
+| 6 | riga | `creaRigaCorso` | `creaRigaAssegnazione`, `rigaCorso` |
+| 7 | clic su "Completa" | `completaAssegnazione` | `completaCorso`, `segnaCompletato` |
+| 8 | indirizzo con i filtri | `percorso` | `indirizzo`, `percorsoApi` |
