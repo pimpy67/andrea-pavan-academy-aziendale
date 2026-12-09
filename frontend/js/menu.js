@@ -16,6 +16,7 @@ const VOCI_MENU = {
   ],
   Referente: [
     { testo: 'Dashboard', indirizzo: 'dashboard-referente.html' },
+    { testo: 'Corsi', indirizzo: 'corsi.html' },
   ],
   ospite: [
     { testo: 'Accedi', indirizzo: 'login.html' },
@@ -204,6 +205,28 @@ function creaEtichettaStato(stato) {
   etichetta.className = 'stato stato-' + stato.toLowerCase().replaceAll(' ', '-');
   etichetta.textContent = stato;
   return etichetta;
+}
+
+// Riempie una tendina (<select>) con le categorie presenti in un elenco: una volta sola
+// ciascuna e in ordine alfabetico (non c'è un endpoint per le categorie, decisione 3 dell'analisi).
+// elenco: una lista di oggetti con il campo categoria (corsi o assegnazioni).
+// tendina: il <select> da riempire; la prima opzione ("Tutte") c'è già nell'HTML.
+// Esempio: riempiCategorie(assegnazioni, filtroCategoria) in miei-corsi.js.
+function riempiCategorie(elenco, tendina) {
+  const categorie = [];
+  for (const elemento of elenco) {
+    if (!categorie.includes(elemento.categoria)) {
+      categorie.push(elemento.categoria);
+    }
+  }
+  categorie.sort();
+
+  for (const categoria of categorie) {
+    const opzione = document.createElement('option');
+    opzione.value = categoria;
+    opzione.textContent = categoria; // il testo arriva dall'API: mai come HTML
+    tendina.append(opzione);
+  }
 }
 
 // Mostra un messaggio in un elemento della pagina (di solito <p id="messaggio">).

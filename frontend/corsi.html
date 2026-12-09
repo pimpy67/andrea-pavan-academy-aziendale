@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catalogo corsi – Academy aziendale</title>
+  <script>if (localStorage.getItem("tema") === "scuro") { document.documentElement.dataset.tema = "scuro"; }</script>
+  <link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+  <nav id="menu" class="menu"></nav>
+
+  <!-- Catalogo dei corsi (solo Referente): filtri categoria e attivo,
+       pulsanti Nuovo corso, Modifica, Disattiva (solo se attivo) ed Elimina. -->
+  <main>
+    <section class="riquadro">
+      <h1>Catalogo corsi</h1>
+
+      <div class="azioni">
+        <!-- corso-form.html senza ?id= è il form per un corso nuovo -->
+        <a class="pulsante" href="corso-form.html">Nuovo corso</a>
+      </div>
+
+      <div id="modulo-filtri" class="azioni">
+        <div class="campo campo-filtro">
+          <label for="filtro-categoria">Categoria</label>
+          <select id="filtro-categoria">
+            <option value="">Tutte</option>
+          </select>
+        </div>
+        <div class="campo campo-filtro">
+          <label for="filtro-attivo">Stato del corso</label>
+          <!-- I valori sono quelli che l'API accetta nel filtro attivo: true o false. -->
+          <select id="filtro-attivo">
+            <option value="">Tutti</option>
+            <option value="true">Attivi</option>
+            <option value="false">Non attivi</option>
+          </select>
+        </div>
+      </div>
+
+      <p id="messaggio" class="messaggio" hidden></p>
+
+      <div class="tabella-contenitore">
+        <table class="tabella-schede">
+          <thead>
+            <tr>
+              <th>Titolo</th>
+              <th>Descrizione</th>
+              <th>Categoria</th>
+              <th>Durata</th>
+              <th>Obbligatorio</th>
+              <th>Stato</th>
+              <th>Azioni</th>
+            </tr>
+          </thead>
+          <tbody id="elenco-corsi"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/corsi.js"></script>
+</body>
+</html>

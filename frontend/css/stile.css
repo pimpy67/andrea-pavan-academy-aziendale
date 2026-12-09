@@ -354,8 +354,9 @@ th {
   max-width: 260px;
 }
 
-/* La motivazione può essere lunga: va a capo invece di allargare la tabella */
-.tabella-schede td[data-etichetta='Motivazione'] {
+/* Motivazione e descrizione possono essere lunghe: vanno a capo invece di allargare la tabella */
+.tabella-schede td[data-etichetta='Motivazione'],
+.tabella-schede td[data-etichetta='Descrizione'] {
   max-width: 280px;
   overflow-wrap: anywhere;
 }
@@ -472,7 +473,8 @@ tfoot th {
     padding: 6px 12px;
   }
 
-  .tabella-schede td[data-etichetta='Motivazione'] {
+  .tabella-schede td[data-etichetta='Motivazione'],
+  .tabella-schede td[data-etichetta='Descrizione'] {
     max-width: none;
   }
 

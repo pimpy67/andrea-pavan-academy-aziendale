@@ -510,3 +510,28 @@ Risultati calcolati a mano dal seed e confrontati con l'API (uguali): settembre 
 | Menu invariato: la voce "Dashboard" del Referente c'era già; le altre voci si aggiungono con le loro pagine | regola di `menu.js`: una voce quando la pagina esiste | aggiungerle tutte subito (porterebbero a pagine che non ci sono) |
 
 **Nomi scelti:** nessun nome nuovo (riusati `saluto`, `caricaPagina`, `utente` e i nomi delle pagine del piano).
+
+## Pagina `corsi.html` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Tabella con titolo, descrizione (vuota → "–"), categoria, durata, obbligatorio Sì/No, stato Attivo / Non attivo (etichetta colorata) | campi chiesti dalla traccia per ogni corso | – |
+| Filtri categoria e attivo (Tutti / Attivi / Non attivi → `attivo=true/false`), applicati appena cambia un valore | piano del frontend, pagina 7; valori accettati dall'API | pulsante "Filtra" |
+| **`riempiCategorie` spostata in `menu.js`** come `riempiCategorie(elenco, tendina)`; miei-corsi la chiama con le assegnazioni, corsi con i corsi | verifica dell'utente: niente codice identico in due file; servirà anche ad assegnazioni e statistiche | copiarla in `corsi.js` |
+| "Modifica" è un collegamento a `corso-form.html?id=` | lo stesso form fa nuovo e modifica (pagina 8 del piano) | – |
+| "Disattiva" solo sui corsi attivi, **senza conferma** | si torna indietro dal form di modifica (attivo = sì); la conferma è chiesta per eliminare | conferma anche qui |
+| "Elimina" su tutti i corsi, con conferma; il 409 "ha assegnazioni collegate" si mostra con il messaggio dell'API | dall'elenco non si sa se il corso ha assegnazioni: lo decide il backend | nascondere "Elimina" (servirebbe un dato che l'API non dà) |
+| Dopo un'azione: prima si ricarica la tabella, poi il messaggio di successo | il caricamento cancellerebbe il messaggio | – |
+| Colonna Descrizione che va a capo (stessa regola CSS di "Motivazione") | una descrizione lunga non allarga la tabella | – |
+| Voce "Corsi" nel menu del Referente | la pagina ora esiste | – |
+
+**Nomi scelti** (tutte le proposte, "ok"):
+
+| # | Cosa è | Scelto | Alternative scartate |
+|---|---|---|---|
+| 1 | filtro attivo | `filtro-attivo` / `filtroAttivo` | `filtro-stato-corso`, `scelta-attivo` |
+| 2 | elenco ricevuto | `corsi` | `catalogo`, `elencoCorsi` |
+| 3 | clic su Disattiva | `disattivaCorso` | `alClicDisattiva`, `segnaNonAttivo` |
+| 4 | clic su Elimina | `eliminaCorso` | `alClicElimina`, `cancellaCorso` |
+| 5 | parametro lista di `riempiCategorie` | `elenco` | `righe`, `dati` |
+| 6 | parametro `<select>` di `riempiCategorie` | `tendina` | `tendinaCategorie`, `selectCategorie` |

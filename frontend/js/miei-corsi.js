@@ -11,27 +11,6 @@ const filtroStato = document.getElementById('filtro-stato');
 const filtroCategoria = document.getElementById('filtro-categoria');
 const filtroScadenzaEntro = document.getElementById('filtro-scadenza-entro');
 
-// Le categorie della tendina: quelle presenti nelle assegnazioni del Dipendente, una volta sola
-// e in ordine alfabetico (non c'è un endpoint per le categorie, decisione 3 dell'analisi).
-// Si chiama solo al primo caricamento, senza filtri: altrimenti, scelta una categoria,
-// le altre sparirebbero dalla tendina.
-function riempiCategorie(assegnazioni) {
-  const categorie = [];
-  for (const assegnazione of assegnazioni) {
-    if (!categorie.includes(assegnazione.categoria)) {
-      categorie.push(assegnazione.categoria);
-    }
-  }
-  categorie.sort();
-
-  for (const categoria of categorie) {
-    const opzione = document.createElement('option');
-    opzione.value = categoria;
-    opzione.textContent = categoria;
-    filtroCategoria.append(opzione);
-  }
-}
-
 // Una riga: tutti i campi dell'assegnazione chiesti dalla traccia, il link al dettaglio
 // e "Completa" solo se l'azione è permessa (stato Assegnato o Scaduto).
 function creaRigaCorso(assegnazione) {
@@ -109,10 +88,11 @@ async function caricaPagina() {
   }
 
   // Primo caricamento: i filtri sono tutti vuoti, quindi arrivano tutte le sue assegnazioni,
-  // e da queste si riempie la tendina delle categorie (una volta sola).
+  // e da queste si riempie la tendina delle categorie (una volta sola: se si riempisse
+  // a ogni caricamento, scelta una categoria le altre sparirebbero). riempiCategorie è in menu.js.
   const assegnazioni = await caricaCorsi();
   if (assegnazioni !== null) {
-    riempiCategorie(assegnazioni);
+    riempiCategorie(assegnazioni, filtroCategoria);
   }
 
   // Poi ogni cambio di un filtro ricarica la tabella.
