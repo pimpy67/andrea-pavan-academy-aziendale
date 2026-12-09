@@ -497,3 +497,16 @@ Risultati calcolati a mano dal seed e confrontati con l'API (uguali): settembre 
 | 11 | file comune | `js/completa.js` | `js/assegnazioni-comuni.js`, dentro `js/api.js` |
 | 12 | parametro "cosa ricaricare" | `ricarica` | `aggiornaPagina`, `funzioneRicarica` |
 | 13 | gestore del clic in ogni pagina | `alClicCompleta` | `cliccaCompleta`, `gestisciCompleta` |
+
+## Pagina `dashboard-referente.html` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Saluto ("Ciao, Laura") e sei collegamenti in tre riquadri: Catalogo corsi / Nuovo corso, Assegnazioni / Nuova assegnazione, Dipendenti / Statistiche | traccia: "la dashboard deve consentire l'accesso alle funzionalità principali"; piano del frontend, pagina 6 | un elenco unico di collegamenti |
+| Nessuna chiamata all'API, nessun numero riassuntivo | nome e ruolo sono già nella sessione; i riepiloghi stanno nella pagina Statistiche (traccia alla lettera, niente aggiunte) | contatori delle assegnazioni in dashboard |
+| Collegamenti scritti nell'HTML (`<a class="pulsante">`), non creati da JavaScript | sono fissi e non arrivano dall'API | costruirli in JS da un elenco |
+| "Nuovo corso" e "Nuova assegnazione" puntano ai form senza `?id=` | lo stesso form fa nuovo e modifica (piano, pagine 8 e 10) | pagine separate per il nuovo |
+| `proteggiPagina('Referente')`: il Dipendente torna alla sua dashboard | la pagina è solo del Referente | – |
+| Menu invariato: la voce "Dashboard" del Referente c'era già; le altre voci si aggiungono con le loro pagine | regola di `menu.js`: una voce quando la pagina esiste | aggiungerle tutte subito (porterebbero a pagine che non ci sono) |
+
+**Nomi scelti:** nessun nome nuovo (riusati `saluto`, `caricaPagina`, `utente` e i nomi delle pagine del piano).

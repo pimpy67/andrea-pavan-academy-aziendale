@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard – Academy aziendale</title>
+  <script>if (localStorage.getItem("tema") === "scuro") { document.documentElement.dataset.tema = "scuro"; }</script>
+  <link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+  <nav id="menu" class="menu"></nav>
+
+  <!-- Dashboard del Referente Academy: accesso alle sue funzioni principali
+       (traccia: "una dashboard coerente con il proprio ruolo"). Nessuna chiamata all'API. -->
+  <main>
+    <section class="riquadro">
+      <h1 id="saluto">Benvenuto</h1>
+      <p class="nota">Area del Referente Academy: gestisci i corsi, le assegnazioni ai dipendenti e le statistiche.</p>
+    </section>
+
+    <section class="riquadro">
+      <h2>Catalogo corsi</h2>
+      <div class="azioni">
+        <a class="pulsante" href="corsi.html">Catalogo corsi</a>
+        <!-- corso-form.html senza ?id= è il form per un corso nuovo -->
+        <a class="pulsante pulsante-secondario" href="corso-form.html">Nuovo corso</a>
+      </div>
+    </section>
+
+    <section class="riquadro">
+      <h2>Assegnazioni</h2>
+      <div class="azioni">
+        <a class="pulsante" href="assegnazioni.html">Assegnazioni</a>
+        <!-- assegnazione-form.html senza ?id= è il form per una nuova assegnazione -->
+        <a class="pulsante pulsante-secondario" href="assegnazione-form.html">Nuova assegnazione</a>
+      </div>
+    </section>
+
+    <section class="riquadro">
+      <h2>Dipendenti e statistiche</h2>
+      <div class="azioni">
+        <a class="pulsante" href="dipendenti.html">Dipendenti</a>
+        <a class="pulsante" href="statistiche.html">Statistiche</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/dashboard-referente.js"></script>
+</body>
+</html>
