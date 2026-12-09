@@ -466,3 +466,34 @@ Risultati calcolati a mano dal seed e confrontati con l'API (uguali): settembre 
 | 6 | riga | `creaRigaCorso` | `creaRigaAssegnazione`, `rigaCorso` |
 | 7 | clic su "Completa" | `completaAssegnazione` | `completaCorso`, `segnaCompletato` |
 | 8 | indirizzo con i filtri | `percorso` | `indirizzo`, `percorsoApi` |
+
+## Pagina `dettaglio-corso.html` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Solo Dipendente (`proteggiPagina('Dipendente')`), aperta da "Dettaglio" in miei-corsi e dalla dashboard con `?id=` | piano del frontend (pagina 5); la traccia mette "visualizzare il dettaglio di un corso assegnato" tra le funzioni del Dipendente | aprirla anche al Referente |
+| Non è nel menu | sezione 3 di `docs/frontend.md`: dettagli e form si aprono dai pulsanti; senza un `?id=` non mostrerebbe niente | una voce "Dettaglio" nel menu |
+| Tutti i dati in un `<dl>` (etichetta / valore): descrizione (vuota → "–"), categoria, durata, obbligatorio Sì/No, assegnato il, scadenza, stato colorato, completato il | un solo elemento non è una tabella; sul telefono le coppie vanno una sotto l'altra | una tabella con una riga sola |
+| Id letto da `?id=` e mandato all'API così com'è (con `encodeURIComponent`): se manca o è sbagliato risponde 400 "Id non valido" | il controllo vero è nel backend; niente doppioni nel browser | controllare l'id anche in JavaScript |
+| Errori 400 / 403 / 404 / 409 mostrati con il messaggio dell'API | piano del frontend, sezione 5 | messaggio generico |
+| "Segna come completato" solo se Assegnato o Scaduto, con conferma; dopo, il dettaglio si ricarica (nuovo stato e data di completamento) e poi compare "Corso segnato come completato." | i pulsanti non permessi non compaiono; la data la mette il server | aggiornare a mano lo stato nella pagina |
+| **`completaAssegnazione` spostata in `js/completa.js`**, comune a miei-corsi e dettaglio, con il parametro `ricarica` (la funzione della pagina da richiamare dopo); in ogni pagina un gestore `alClicCompleta` di una riga | verifica dell'utente: niente codice identico in due file; passare una funzione come parametro è permesso (come `alClic` di `creaPulsante`), restituirla no | copiare la funzione nel dettaglio; metterla in `api.js` |
+| Stile `.elenco-dati` in `stile.css`, senza colori nuovi (usa `--colore-testo-tenue`) | due colonne sul computer, una sul telefono | stile dentro la pagina |
+
+**Nomi scelti** (tutte le proposte, "ok" due volte):
+
+| # | Cosa è | Scelto | Alternative scartate |
+|---|---|---|---|
+| 1 | id dell'`<h1>` | `titolo-corso` | `nome-corso`, `titolo-pagina` |
+| 2 | id del `<dl>` | `scheda-corso` | `dati-corso`, `dettaglio-dati` |
+| 3 | classe CSS del `<dl>` | `elenco-dati` | `scheda-dati`, `griglia-dati` |
+| 4 | id del contenitore dei pulsanti | `azioni-corso` | `pulsanti-corso`, `zona-pulsanti` |
+| 5 | variabili degli elementi | `titoloCorso`, `schedaCorso`, `azioniCorso` | `nomeCorso`/`datiCorso`/`pulsantiCorso`, `titoloPagina`/`elencoDati`/`zonaPulsanti` |
+| 6 | parametri dell'indirizzo | `parametri` | `parametriIndirizzo`, `datiIndirizzo` |
+| 7 | id letto da `?id=` | `idAssegnazione` | `assegnazioneId`, `idScelto` |
+| 8 | coppia `<dt>`/`<dd>` | `aggiungiDato` | `creaRigaDato`, `mostraDato` |
+| 9 | riempie la pagina | `mostraAssegnazione` | `riempiDettaglio`, `disegnaDettaglio` |
+| 10 | chiama il `GET` | `caricaAssegnazione` | `caricaDettaglio`, `leggiAssegnazione` |
+| 11 | file comune | `js/completa.js` | `js/assegnazioni-comuni.js`, dentro `js/api.js` |
+| 12 | parametro "cosa ricaricare" | `ricarica` | `aggiornaPagina`, `funzioneRicarica` |
+| 13 | gestore del clic in ogni pagina | `alClicCompleta` | `cliccaCompleta`, `gestisciCompleta` |

@@ -44,8 +44,8 @@ function creaRigaCorso(assegnazione) {
   azioni.append(dettaglio);
 
   if (assegnazione.stato === 'Assegnato' || assegnazione.stato === 'Scaduto') {
-    const completa = creaPulsante('Completa', 'pulsante-successo', completaAssegnazione);
-    // Il pulsante si porta dietro id e titolo: li legge completaAssegnazione.
+    const completa = creaPulsante('Completa', 'pulsante-successo', alClicCompleta);
+    // Il pulsante si porta dietro id e titolo: li legge completaAssegnazione (js/completa.js).
     completa.dataset.id = assegnazione.assegnazione_id;
     completa.dataset.titolo = assegnazione.titolo;
     azioni.append(completa);
@@ -95,31 +95,10 @@ async function caricaCorsi() {
   }
 }
 
-// Clic su "Completa": chiede conferma (non si torna indietro), poi PUT .../completa.
-// La data di completamento la mette il server (oggi).
-async function completaAssegnazione(evento) {
-  const pulsante = evento.currentTarget;
-  const confermato = confirm('Segnare come completato il corso "' + pulsante.dataset.titolo + '"?');
-  if (!confermato) {
-    return;
-  }
-
-  pulsante.disabled = true; // niente doppio clic mentre aspetta la risposta
-  try {
-    await chiamaApi('/assegnazioni-corsi/' + pulsante.dataset.id + '/completa', { metodo: 'PUT' });
-  } catch (errore) {
-    // 409 (già completata, annullata, non ancora iniziata) o 403: il messaggio dell'API.
-    mostraMessaggio(messaggio, errore.message, 'errore');
-    pulsante.disabled = false;
-    return;
-  }
-
-  // Prima si ricarica la tabella (il pulsante sparisce, lo stato diventa Completato),
-  // poi si mostra la conferma, che il caricamento altrimenti cancellerebbe.
-  const assegnazioni = await caricaCorsi();
-  if (assegnazioni !== null) {
-    mostraMessaggio(messaggio, 'Corso segnato come completato.', 'successo');
-  }
+// Clic su "Completa": il lavoro lo fa completaAssegnazione (js/completa.js, comune con il dettaglio);
+// qui si dice solo che, dopo, va ricaricata la tabella.
+function alClicCompleta(evento) {
+  completaAssegnazione(evento.currentTarget, caricaCorsi);
 }
 
 async function caricaPagina() {

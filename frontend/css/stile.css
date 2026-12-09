@@ -369,6 +369,24 @@ tfoot th {
   border-bottom: none;
 }
 
+/* Scheda di dettaglio (<dl>): etichetta a sinistra, valore a destra; sul telefono uno sotto l'altro */
+.elenco-dati {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 8px 16px;
+  margin: 0 0 20px;
+}
+
+.elenco-dati dt {
+  font-weight: 600;
+  color: var(--colore-testo-tenue);
+}
+
+.elenco-dati dd {
+  margin: 0;
+  overflow-wrap: anywhere; /* una descrizione lunga va a capo invece di allargare la pagina */
+}
+
 /* ---------------------------------------------------------------------
    Grafico a barre (statistiche): solo HTML e CSS
    --------------------------------------------------------------------- */
@@ -417,6 +435,15 @@ tfoot th {
 @media (max-width: 600px) {
   .griglia-campi {
     grid-template-columns: 1fr;
+  }
+
+  .elenco-dati {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .elenco-dati dd {
+    margin-bottom: 10px;
   }
 
   /* Tabella "a schede": ogni riga diventa un riquadro, ogni cella una riga

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dettaglio corso – Academy aziendale</title>
+  <script>if (localStorage.getItem("tema") === "scuro") { document.documentElement.dataset.tema = "scuro"; }</script>
+  <link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+  <nav id="menu" class="menu"></nav>
+
+  <!-- Dettaglio di un corso assegnato al Dipendente collegato (dettaglio-corso.html?id=4):
+       tutti i dati dell'assegnazione e del corso, e "Segna come completato" se è permesso. -->
+  <main>
+    <section class="riquadro">
+      <p><a href="miei-corsi.html">← I miei corsi</a></p>
+      <h1 id="titolo-corso">Dettaglio corso</h1>
+
+      <p id="messaggio" class="messaggio" hidden></p>
+
+      <!-- Coppie etichetta / valore, riempite da dettaglio-corso.js con textContent. -->
+      <dl id="scheda-corso" class="elenco-dati"></dl>
+
+      <!-- Qui compare "Segna come completato", solo se lo stato è Assegnato o Scaduto. -->
+      <div id="azioni-corso" class="azioni"></div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/completa.js"></script>
+  <script src="js/dettaglio-corso.js"></script>
+</body>
+</html>
