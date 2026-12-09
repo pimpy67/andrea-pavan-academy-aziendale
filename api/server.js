@@ -603,6 +603,49 @@ app.put('/api/corsi/:id', autentica, soloReferenti, async function (req, res) {
   res.json(risultato.rows[0]);
 });
 
+// DELETE /api/corsi/:id: elimina un corso, solo se non ha assegnazioni collegate
+// (traccia: "un corso non può essere eliminato se ha assegnazioni collegate"; si può solo disattivare).
+// Ordine: 400 id → 404 corso → 409 assegnazioni collegate. Risposta 204 senza corpo.
+app.delete('/api/corsi/:id', autentica, soloReferenti, async function (req, res) {
+  const id = leggiId(req.params.id);
+  if (id === null) {
+    return res.status(400).json({ errore: 'Id non valido' });
+  }
+
+  const risultato = await pool.query('SELECT corso_id FROM corsi WHERE corso_id = $1', [id]);
+  if (risultato.rows.length === 0) {
+    return res.status(404).json({ errore: 'Corso non trovato' });
+  }
+
+  // Contano tutte le assegnazioni, anche annullate o completate: sono lo storico delle statistiche.
+  const assegnazioniCollegate = await pool.query(
+    'SELECT count(*) AS collegate FROM assegnazioni_corsi WHERE corso_id = $1',
+    [id]
+  );
+  // count arriva da PostgreSQL come testo (è un bigint): si converte prima di confrontarlo.
+  const numeroCollegate = Number(assegnazioniCollegate.rows[0].collegate);
+  if (numeroCollegate > 0) {
+    return res.status(409).json({
+      errore: 'Il corso ha assegnazioni collegate: non si può eliminare, si può solo disattivare',
+    });
+  }
+
+  try {
+    await pool.query('DELETE FROM corsi WHERE corso_id = $1', [id]);
+  } catch (err) {
+    // 23503 = violazione di FOREIGN KEY (ON DELETE RESTRICT): un'assegnazione creata nell'istante
+    // tra il controllo e il DELETE. Il database fa da ultima difesa.
+    if (err.code === '23503') {
+      return res.status(409).json({
+        errore: 'Il corso ha assegnazioni collegate: non si può eliminare, si può solo disattivare',
+      });
+    }
+    throw err;
+  }
+
+  res.status(204).end();
+});
+
 // ---------------------------------------------------------------
 // Assegnazioni dei corsi
 // ---------------------------------------------------------------

@@ -299,3 +299,25 @@ Dettagli completi e diagramma ER: `docs/modello-dati.md`.
 Provato: scadenza 2026-11-30 → "Scaduto"; scadenza oggi o futura → "Assegnato". Nessun nome nuovo.
 
 **Da saper spiegare:** `dataScadenza < dataAssegnazione` confronta due testi, non due date. Funziona perché sono scritti `AAAA-MM-GG`: in questo formato l'ordine alfabetico coincide con l'ordine nel tempo (`"2026-11-02" < "2026-11-03"`). Con `GG/MM/AAAA` sarebbe sbagliato.
+
+## Endpoint `DELETE /api/corsi/:id` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Solo Referente: `autentica` + `soloReferenti` | "disattivare o eliminare un corso, se consentito" è del Referente | – |
+| Ordine 400 id → 404 corso → 409 assegnazioni collegate | regola del progetto | – |
+| 409 se il corso ha assegnazioni di qualunque stato (anche annullate o completate) | "un corso non può essere eliminato se ha assegnazioni collegate"; sono lo storico delle statistiche | contare solo le assegnazioni ancora da fare |
+| Controllo con `count(*)` nell'API **e** `ON DELETE RESTRICT` nel database; l'errore `23503` diventa 409 | l'API dà un messaggio chiaro; il database è l'ultima difesa se un'assegnazione nasce nell'istante tra controllo e DELETE | solo il vincolo del database (messaggio meno chiaro) o solo l'API |
+| `Number(...)` sul conteggio | PostgreSQL restituisce `count(*)` (bigint) come testo | confrontare il testo con `'0'` |
+| Risposta 204 senza corpo | dopo l'eliminazione non c'è niente da restituire | 200 con il corso eliminato |
+| Prove e `mock.http` su un corso creato apposta, mai sui corsi del seed | il corso 8 del seed, ricreato, avrebbe un altro id | eliminare il corso 8 e ricrearlo |
+| Query 5.18 e 5.19 (`BEGIN ... ROLLBACK`) | provate senza cambiare il database | – |
+
+**Nomi scelti** (tutte le proposte, risposta "ok"):
+
+| # | Cosa è | Scelto | Alternative scartate |
+|---|---|---|---|
+| 1 | risultato del conteggio | `assegnazioniCollegate` | `risultatoCollegate`, `conteggio` |
+| 2 | numero contato | `numeroCollegate` | `quante`, `totaleCollegate` |
+
+Nuova variabile in testa a `mock.http`: `@idCorsoDaEliminare`, l'id del corso creato dalla richiesta `creaCorsoDaEliminare`.

@@ -498,3 +498,13 @@ SET corso_id = 1, dipendente_id = 3, data_assegnazione = '2026-09-07', data_scad
 WHERE assegnazione_id = 1 AND stato = 'Assegnato'
 RETURNING assegnazione_id;
 ROLLBACK;
+
+-- 5.18 DELETE /api/corsi/:id – quante assegnazioni ha il corso? (count arriva come testo: la rotta lo converte)
+--      Atteso: corso 8 → 0 (si elimina); corso 7 → 2 (409, una è annullata ma conta lo stesso)
+SELECT count(*) AS collegate FROM assegnazioni_corsi WHERE corso_id = 8;
+SELECT count(*) AS collegate FROM assegnazioni_corsi WHERE corso_id = 7;
+
+-- 5.19 DELETE /api/corsi/8 – eliminazione (dentro BEGIN ... ROLLBACK).   Atteso: DELETE 1
+BEGIN;
+DELETE FROM corsi WHERE corso_id = 8;
+ROLLBACK;

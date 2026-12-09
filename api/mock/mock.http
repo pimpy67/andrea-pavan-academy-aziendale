@@ -17,6 +17,9 @@
 @tokenReferente = {{loginReferente.response.body.token}}
 @tokenDipendente = {{loginDipendente.response.body.token}}
 
+# Id del corso creato da "Crea un corso da eliminare": esegui prima quella richiesta.
+@idCorsoDaEliminare = {{creaCorsoDaEliminare.response.body.corso_id}}
+
 ### Salute: l'API risponde e raggiunge il database
 # Risposta attesa: 200 {"database":"raggiungibile"}
 GET {{baseUrl}}/salute
@@ -788,6 +791,53 @@ Content-Type: application/json
   "data_assegnazione": "2026-11-03",
   "data_scadenza": "2027-12-31"
 }
+
+### Crea un corso da eliminare (serve alla richiesta successiva: non si eliminano i corsi del seed)
+# Risposta attesa: 201 con il corso_id da usare sotto
+# @name creaCorsoDaEliminare
+POST {{baseUrl}}/corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "titolo": "Corso da eliminare",
+  "categoria": "Informatica",
+  "durata_ore": 1
+}
+
+### Elimina il corso appena creato (nessuna assegnazione)
+# Risposta attesa: 204 senza corpo
+DELETE {{baseUrl}}/corsi/{{idCorsoDaEliminare}}
+Authorization: Bearer {{tokenReferente}}
+
+### Elimina un corso con assegnazioni collegate (corso 1)
+# Risposta attesa: 409 "Il corso ha assegnazioni collegate: non si può eliminare, si può solo disattivare"
+DELETE {{baseUrl}}/corsi/1
+Authorization: Bearer {{tokenReferente}}
+
+### Elimina un corso non attivo con assegnazioni (corso 7, una annullata)
+# Risposta attesa: 409 "Il corso ha assegnazioni collegate: non si può eliminare, si può solo disattivare"
+DELETE {{baseUrl}}/corsi/7
+Authorization: Bearer {{tokenReferente}}
+
+### Elimina corso con id non valido
+# Risposta attesa: 400 "Id non valido"
+DELETE {{baseUrl}}/corsi/abc
+Authorization: Bearer {{tokenReferente}}
+
+### Elimina corso inesistente
+# Risposta attesa: 404 "Corso non trovato"
+DELETE {{baseUrl}}/corsi/999
+Authorization: Bearer {{tokenReferente}}
+
+### Elimina corso come Dipendente
+# Risposta attesa: 403 "Operazione non consentita per il tuo ruolo"
+DELETE {{baseUrl}}/corsi/8
+Authorization: Bearer {{tokenDipendente}}
+
+### Elimina corso senza token
+# Risposta attesa: 401 "Token mancante"
+DELETE {{baseUrl}}/corsi/8
 
 ### Rotta inesistente
 # Risposta attesa: 404 "Rotta non trovata"

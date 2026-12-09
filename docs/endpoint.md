@@ -34,7 +34,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | 7 | POST | `/api/corsi` | sì | Referente | ✅ |
 | 8 | PUT | `/api/corsi/:id` | sì | Referente | ✅ |
 | 9 | PUT | `/api/corsi/:id/disattiva` | sì | Referente | ⏳ |
-| 10 | DELETE | `/api/corsi/:id` | sì | Referente | ⏳ |
+| 10 | DELETE | `/api/corsi/:id` | sì | Referente | ✅ |
 | 11 | GET | `/api/assegnazioni-corsi` | sì | Dipendente (solo le sue), Referente (tutte) | ✅ |
 | 12 | GET | `/api/assegnazioni-corsi/:id` | sì | Dipendente (solo la sua), Referente | ✅ |
 | 13 | POST | `/api/assegnazioni-corsi` | sì | Referente | ✅ |
@@ -43,7 +43,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | 16 | PUT | `/api/assegnazioni-corsi/:id/annulla` | sì | Referente | ⏳ |
 | 17 | GET | `/api/statistiche/academy` | sì | Referente | ⏳ |
 
-**Totale:** 17 endpoint della traccia (12 fatti, 5 da fare), più `/api/salute`.
+**Totale:** 17 endpoint della traccia (13 fatti, 4 da fare), più `/api/salute`.
 
 ---
 
@@ -132,7 +132,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | Risposta OK | 200, il corso con `attivo = false` (anche se era già non attivo: il risultato è lo stesso) |
 | Errori | 400, 404, 401, 403 |
 
-### 10. `DELETE /api/corsi/:id` ⏳
+### 10. `DELETE /api/corsi/:id` ✅
 
 | Voce | Contenuto |
 |---|---|
@@ -140,7 +140,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | Input | percorso: `id` |
 | Risposta OK | 204 senza corpo. Esempio: corso 8 "Public speaking" (nessuna assegnazione) |
 | Errori | 400, 404, 401, 403, **409** "Il corso ha assegnazioni collegate: non si può eliminare, si può solo disattivare" (es. corso 1) |
-| Sicurezza | controllo nell'API **e** `ON DELETE RESTRICT` nel database |
+| Sicurezza | controllo nell'API (`count(*)` delle assegnazioni, di qualunque stato) **e** `ON DELETE RESTRICT` nel database; l'errore `23503` del database diventa anch'esso 409. Ordine: 400 → 404 → 409 |
 
 ### 11. `GET /api/assegnazioni-corsi` ✅
 
