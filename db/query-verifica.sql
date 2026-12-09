@@ -358,3 +358,43 @@ WHERE corso_id = 7;
 SELECT corso_id, titolo, descrizione, categoria, durata_ore, obbligatorio, attivo
 FROM corsi
 WHERE corso_id = 999;
+
+-- 5.5 GET /api/assegnazioni-corsi?stato=Scaduto come Referente: stato calcolato nella SELECT e nel filtro.
+--     Nella rotta "Scaduto" non diventa un $n: è una condizione fissa sulle colonne (oggi 2026-12-09).
+--     Atteso: 3 righe (assegnazioni 8, 13 al 30/09 e 31/10; 3 al 30/11), tutte con stato "Scaduto"
+SELECT a.assegnazione_id, a.corso_id, c.titolo, c.categoria, c.durata_ore,
+       a.dipendente_id, u.nome, u.cognome,
+       a.data_assegnazione, a.data_scadenza,
+       CASE
+           WHEN a.stato = 'Assegnato' AND a.data_scadenza < CURRENT_DATE THEN 'Scaduto'
+           ELSE a.stato
+       END AS stato,
+       a.data_completamento
+FROM assegnazioni_corsi a
+JOIN corsi c  ON c.corso_id  = a.corso_id
+JOIN utenti u ON u.utente_id = a.dipendente_id
+WHERE (a.stato = 'Assegnato' AND a.data_scadenza < CURRENT_DATE)
+ORDER BY a.data_scadenza, a.assegnazione_id;
+
+-- 5.6 Come Dipendente Giulia (id 3 dal token) con ?categoria=Informatica&stato=Completato.
+--     Nella rotta: 3 → $1, 'Informatica' → $2, 'Completato' → $3.
+--     Atteso: 1 riga (assegnazione 2, Cybersecurity, completata il 2026-09-30)
+SELECT a.assegnazione_id, c.titolo, c.categoria, a.dipendente_id, a.stato, a.data_completamento
+FROM assegnazioni_corsi a
+JOIN corsi c  ON c.corso_id  = a.corso_id
+JOIN utenti u ON u.utente_id = a.dipendente_id
+WHERE a.dipendente_id = 3 AND c.categoria = 'Informatica' AND a.stato = 'Completato'
+ORDER BY a.data_scadenza, a.assegnazione_id;
+
+-- 5.7 Come Referente con ?corso_id=1&scadenza_entro=2026-10-31.
+--     Atteso: 3 righe (assegnazioni 1 Giulia Completato, 7 Luca Completato, 13 Sara Scaduto)
+SELECT a.assegnazione_id, u.nome, a.data_scadenza,
+       CASE
+           WHEN a.stato = 'Assegnato' AND a.data_scadenza < CURRENT_DATE THEN 'Scaduto'
+           ELSE a.stato
+       END AS stato
+FROM assegnazioni_corsi a
+JOIN corsi c  ON c.corso_id  = a.corso_id
+JOIN utenti u ON u.utente_id = a.dipendente_id
+WHERE a.corso_id = 1 AND a.data_scadenza <= '2026-10-31'
+ORDER BY a.data_scadenza, a.assegnazione_id;

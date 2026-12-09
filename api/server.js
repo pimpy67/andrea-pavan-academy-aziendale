@@ -465,6 +465,109 @@ app.get('/api/corsi/:id', autentica, soloReferenti, async function (req, res) {
 });
 
 // ---------------------------------------------------------------
+// Assegnazioni dei corsi
+// ---------------------------------------------------------------
+
+// I quattro stati della traccia: un filtro stato diverso da questi è un 400.
+const STATI_ASSEGNAZIONE = ['Assegnato', 'Completato', 'Scaduto', 'Annullato'];
+
+// Assegnazione con i dati del corso e del dipendente. "Scaduto" non è scritto nel database:
+// è un Assegnato con la scadenza già passata, calcolato qui a ogni lettura (decisione 4 dell'analisi).
+const SELECT_ASSEGNAZIONI = `
+  SELECT a.assegnazione_id, a.corso_id, c.titolo, c.categoria, c.durata_ore,
+         a.dipendente_id, u.nome, u.cognome,
+         a.data_assegnazione, a.data_scadenza,
+         CASE
+           WHEN a.stato = 'Assegnato' AND a.data_scadenza < CURRENT_DATE THEN 'Scaduto'
+           ELSE a.stato
+         END AS stato,
+         a.data_completamento
+  FROM assegnazioni_corsi a
+  JOIN corsi c  ON c.corso_id  = a.corso_id
+  JOIN utenti u ON u.utente_id = a.dipendente_id`;
+
+// GET /api/assegnazioni-corsi: il Dipendente vede solo le sue, il Referente tutte.
+// Filtri facoltativi: stato, categoria, corso_id, scadenza_entro e dipendente_id (questo solo per il Referente).
+app.get('/api/assegnazioni-corsi', autentica, async function (req, res) {
+  const filtroStato = req.query.stato;
+  const filtroCategoria = req.query.categoria;
+  const filtroCorsoId = req.query.corso_id;
+  const filtroScadenzaEntro = req.query.scadenza_entro;
+  const filtroDipendenteId = req.query.dipendente_id;
+  const condizioni = [];
+  const valori = [];
+
+  // Chi si vede: per il Dipendente l'id viene SEMPRE dal token e il dipendente_id dell'indirizzo
+  // si ignora (decisione 10), così Giulia non vede mai le assegnazioni di Luca.
+  let dipendenteId = null;
+  if (req.utente.ruolo === 'Dipendente') {
+    dipendenteId = req.utente.id;
+  } else if (filtroDipendenteId !== undefined && filtroDipendenteId !== '') {
+    dipendenteId = leggiId(filtroDipendenteId);
+    if (dipendenteId === null) {
+      return res.status(400).json({ errore: 'Il filtro dipendente_id non è valido' });
+    }
+  }
+  if (dipendenteId !== null) {
+    valori.push(dipendenteId);
+    condizioni.push('a.dipendente_id = $' + valori.length);
+  }
+
+  if (filtroStato !== undefined && filtroStato !== '') {
+    // includes su una lista di testi: false anche se filtroStato è una lista (parametro ripetuto).
+    if (!STATI_ASSEGNAZIONE.includes(filtroStato)) {
+      return res.status(400).json({
+        errore: 'Il filtro stato deve essere Assegnato, Completato, Scaduto o Annullato',
+      });
+    }
+    // Scaduto e Assegnato dipendono dalla data di oggi: stessa regola del CASE nella SELECT.
+    if (filtroStato === 'Scaduto') {
+      condizioni.push("(a.stato = 'Assegnato' AND a.data_scadenza < CURRENT_DATE)");
+    } else if (filtroStato === 'Assegnato') {
+      condizioni.push("(a.stato = 'Assegnato' AND a.data_scadenza >= CURRENT_DATE)");
+    } else {
+      valori.push(filtroStato);
+      condizioni.push('a.stato = $' + valori.length);
+    }
+  }
+
+  if (filtroCategoria !== undefined && filtroCategoria !== '') {
+    if (typeof filtroCategoria !== 'string') {
+      return res.status(400).json({ errore: 'Il filtro categoria non è valido' });
+    }
+    valori.push(filtroCategoria);
+    condizioni.push('c.categoria = $' + valori.length);
+  }
+
+  if (filtroCorsoId !== undefined && filtroCorsoId !== '') {
+    const corsoId = leggiId(filtroCorsoId);
+    if (corsoId === null) {
+      return res.status(400).json({ errore: 'Il filtro corso_id non è valido' });
+    }
+    valori.push(corsoId);
+    condizioni.push('a.corso_id = $' + valori.length);
+  }
+
+  if (filtroScadenzaEntro !== undefined && filtroScadenzaEntro !== '') {
+    if (!dataValida(filtroScadenzaEntro)) {
+      return res.status(400).json({ errore: 'Il filtro scadenza_entro deve essere una data AAAA-MM-GG' });
+    }
+    valori.push(filtroScadenzaEntro);
+    condizioni.push('a.data_scadenza <= $' + valori.length);
+  }
+
+  let testoQuery = SELECT_ASSEGNAZIONI;
+  if (condizioni.length > 0) {
+    testoQuery = testoQuery + ' WHERE ' + condizioni.join(' AND ');
+  }
+  // Le scadenze più vicine per prime: è l'elenco delle "proprie scadenze" del Dipendente.
+  testoQuery = testoQuery + ' ORDER BY a.data_scadenza, a.assegnazione_id';
+
+  const risultato = await pool.query(testoQuery, valori);
+  res.json(risultato.rows);
+});
+
+// ---------------------------------------------------------------
 // Rotte della traccia (aggiunte con /endpoint, una alla volta)
 // ---------------------------------------------------------------
 

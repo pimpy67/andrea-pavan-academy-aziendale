@@ -128,3 +128,35 @@ Dettagli completi e diagramma ER: `docs/modello-dati.md`.
 | Risposta: la riga così com'è (`risultato.rows[0]`) | nomi delle colonne, come l'elenco | una funzione di formattazione |
 
 **Nomi scelti:** nessun nome nuovo. `id` e "Id non valido" vengono dall'esempio d'uso di `leggiId` nello scheletro, "Corso non trovato" dal piano in `docs/endpoint.md`; riusati `SELECT_CORSI` e `risultato`.
+
+## Endpoint `GET /api/assegnazioni-corsi` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Solo `autentica`, senza middleware di ruolo | la usano tutti e due i ruoli; cambia solo quali righe si vedono | due rotte separate |
+| Dipendente: `dipendenteId` = id del token, il `dipendente_id` dell'indirizzo si ignora (anche se non valido) | "un dipendente può vedere solo i corsi assegnati a sé" (decisione 10): Giulia con `?dipendente_id=4` vede sempre solo le sue | 403 se il Dipendente manda `dipendente_id` |
+| Referente: `dipendente_id` facoltativo, validato con `leggiId` | filtro "dipendente, solo per referenti" della traccia | – |
+| "Scaduto" calcolato con un `CASE` nella SELECT; il filtro usa la stessa condizione; `stato=Assegnato` prende solo le non scadute | decisione 4: nessun processo notturno che aggiorni le righe; uno Scaduto non deve uscire anche tra gli Assegnati | salvare "Scaduto" nel database |
+| Le condizioni di Scaduto e Assegnato sono testo fisso senza `$n` | dipendono solo da `CURRENT_DATE`, non da un valore del client | – |
+| Stato validato con `STATI_ASSEGNAZIONE.includes(...)` (maiuscole esatte) | "lo stato deve appartenere all'insieme degli stati previsti" | confronto senza maiuscole |
+| `scadenza_entro` = scadenza fino a quella data compresa, validata con `dataValida` | decisione 11: filtro "per scadenza" | intervallo da/a |
+| JOIN con `corsi` e `utenti` | ogni riga mostra titolo, categoria, durata, nome e cognome come chiede la traccia | una query per riga |
+| Ordine per scadenza, poi id | le scadenze più vicine per prime: sono le "proprie scadenze" del Dipendente | ordine per id |
+| Query 5.5, 5.6 e 5.7 in `db/query-verifica.sql` | provano la SELECT completa e i filtri combinati | – |
+
+**Nomi scelti** (tutte le proposte, risposta "ok"):
+
+| # | Cosa è | Scelto | Alternative scartate |
+|---|---|---|---|
+| 1 | SELECT delle assegnazioni | `SELECT_ASSEGNAZIONI` | `COLONNE_ASSEGNAZIONI`, `QUERY_ASSEGNAZIONI` |
+| 2 | lista dei 4 stati | `STATI_ASSEGNAZIONE` | `STATI_VALIDI`, `STATI_PREVISTI` |
+| 3 | filtro stato | `filtroStato` | `filtroStatoAssegnazione`, `statoCercato` |
+| 4 | filtro corso_id | `filtroCorsoId` | `filtroCorso`, `corsoCercato` |
+| 5 | filtro scadenza_entro | `filtroScadenzaEntro` | `filtroScadenza`, `scadenzaMassima` |
+| 6 | filtro dipendente_id | `filtroDipendenteId` | `filtroDipendente`, `dipendenteCercato` |
+| 7 | id del corso convertito | `corsoId` | `idCorso`, `numeroCorso` |
+| 8 | id del dipendente per il WHERE | `dipendenteId` | `idDipendente`, `dipendenteDaMostrare` |
+| 9 | messaggio 400 stato | "Il filtro stato deve essere Assegnato, Completato, Scaduto o Annullato" | "Stato non valido", "Il filtro stato non è valido" |
+| 10 | messaggio 400 corso_id | "Il filtro corso_id non è valido" | "Id del corso non valido", "Corso non valido" |
+| 11 | messaggio 400 dipendente_id | "Il filtro dipendente_id non è valido" | "Id del dipendente non valido", "Dipendente non valido" |
+| 12 | messaggio 400 scadenza_entro | "Il filtro scadenza_entro deve essere una data AAAA-MM-GG" | "Data di scadenza non valida", "Il filtro scadenza_entro non è valido" |

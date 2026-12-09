@@ -35,7 +35,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | 8 | PUT | `/api/corsi/:id` | sì | Referente | ⏳ |
 | 9 | PUT | `/api/corsi/:id/disattiva` | sì | Referente | ⏳ |
 | 10 | DELETE | `/api/corsi/:id` | sì | Referente | ⏳ |
-| 11 | GET | `/api/assegnazioni-corsi` | sì | Dipendente (solo le sue), Referente (tutte) | ⏳ |
+| 11 | GET | `/api/assegnazioni-corsi` | sì | Dipendente (solo le sue), Referente (tutte) | ✅ |
 | 12 | GET | `/api/assegnazioni-corsi/:id` | sì | Dipendente (solo la sua), Referente | ⏳ |
 | 13 | POST | `/api/assegnazioni-corsi` | sì | Referente | ⏳ |
 | 14 | PUT | `/api/assegnazioni-corsi/:id` | sì | Referente | ⏳ |
@@ -43,7 +43,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | 16 | PUT | `/api/assegnazioni-corsi/:id/annulla` | sì | Referente | ⏳ |
 | 17 | GET | `/api/statistiche/academy` | sì | Referente | ⏳ |
 
-**Totale:** 17 endpoint della traccia (6 fatti, 11 da fare), più `/api/salute`.
+**Totale:** 17 endpoint della traccia (7 fatti, 10 da fare), più `/api/salute`.
 
 ---
 
@@ -141,7 +141,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | Errori | 400, 404, 401, 403, **409** "Il corso ha assegnazioni collegate: non si può eliminare, si può solo disattivare" (es. corso 1) |
 | Sicurezza | controllo nell'API **e** `ON DELETE RESTRICT` nel database |
 
-### 11. `GET /api/assegnazioni-corsi` ⏳
+### 11. `GET /api/assegnazioni-corsi` ✅
 
 | Voce | Contenuto |
 |---|---|
@@ -149,7 +149,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | Input | query facoltative: `stato` (uno dei 4 stati), `categoria` (testo), `corso_id` (intero), `scadenza_entro` (`AAAA-MM-GG`), `dipendente_id` (intero, **solo Referente**) |
 | Risposta OK | 200, array di assegnazioni con i dati del corso e del dipendente (JOIN): `assegnazione_id`, `corso_id`, `titolo`, `categoria`, `durata_ore`, `dipendente_id`, `nome`, `cognome`, `data_assegnazione`, `data_scadenza`, `stato` (con Scaduto calcolato), `data_completamento`; ordinate per `data_scadenza` crescente |
 | Stato Scaduto | **calcolato nella query**, nella risposta e nel filtro. Nella `SELECT` la colonna `stato` vale `'Scaduto'` quando `stato = 'Assegnato' AND data_scadenza < CURRENT_DATE`, altrimenti il valore salvato. Il filtro `stato=Scaduto` usa la stessa condizione (`stato = 'Assegnato' AND data_scadenza < CURRENT_DATE`); `stato=Assegnato` prende solo `stato = 'Assegnato' AND data_scadenza >= CURRENT_DATE`; Completato e Annullato si confrontano con il valore salvato. Esempio (oggi 2026-12-09): `?stato=Scaduto` → assegnazioni 3, 8, 13 |
-| Errori | 400 se `stato` non è tra i 4, `corso_id` / `dipendente_id` non interi, `scadenza_entro` non è una data; 401 |
+| Errori | 400 se `stato` non è tra i 4 (scritto esattamente così, maiuscola compresa), `corso_id` / `dipendente_id` non interi (solo per il Referente: al Dipendente il `dipendente_id` viene ignorato anche se non valido), `scadenza_entro` non è una data esistente, `categoria` ripetuta; 401. Filtro vuoto = nessun filtro |
 | Sicurezza | se il ruolo è Dipendente, il server aggiunge `dipendente_id = req.utente.id` e **ignora** il `dipendente_id` della query (decisione 10). Esempio: Giulia vede solo le assegnazioni 1-6; Paolo riceve `[]` |
 
 ### 12. `GET /api/assegnazioni-corsi/:id` ⏳

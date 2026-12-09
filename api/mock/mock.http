@@ -242,6 +242,70 @@ Authorization: Bearer {{tokenDipendente}}
 # Risposta attesa: 401 "Token mancante"
 GET {{baseUrl}}/corsi/1
 
+### Assegnazioni come Referente, senza filtri
+# Risposta attesa: 200, tutte le 18 assegnazioni in ordine di scadenza, con titolo, categoria, nome e cognome
+GET {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{tokenReferente}}
+
+### Assegnazioni scadute (stato calcolato: Assegnato con scadenza passata)
+# Risposta attesa: 200, assegnazioni 8, 13, 3, tutte con stato "Scaduto"
+GET {{baseUrl}}/assegnazioni-corsi?stato=Scaduto
+Authorization: Bearer {{tokenReferente}}
+
+### Assegnazioni ancora da fare (Assegnato non scaduto)
+# Risposta attesa: 200, assegnazioni 14, 15, 4, 6, 11 (stato "Assegnato")
+GET {{baseUrl}}/assegnazioni-corsi?stato=Assegnato
+Authorization: Bearer {{tokenReferente}}
+
+### Assegnazioni filtrate per dipendente, categoria e scadenza (Referente)
+# Risposta attesa: 200, Sara Conti (5), Sicurezza, scadenza entro il 31/12: assegnazione 13
+GET {{baseUrl}}/assegnazioni-corsi?dipendente_id=5&categoria=Sicurezza&scadenza_entro=2026-12-31
+Authorization: Bearer {{tokenReferente}}
+
+### Assegnazioni filtrate per corso (Referente)
+# Risposta attesa: 200, corso 1: assegnazioni 1, 7, 13
+GET {{baseUrl}}/assegnazioni-corsi?corso_id=1
+Authorization: Bearer {{tokenReferente}}
+
+### Assegnazioni come Dipendente Giulia: solo le sue
+# Risposta attesa: 200, assegnazioni 1-6 (la 3 con stato "Scaduto")
+GET {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{tokenDipendente}}
+
+### Il Dipendente prova a vedere le assegnazioni di Luca (dipendente_id=4)
+# Risposta attesa: 200, sempre e solo le assegnazioni 1-6 di Giulia: il filtro viene ignorato
+GET {{baseUrl}}/assegnazioni-corsi?dipendente_id=4
+Authorization: Bearer {{tokenDipendente}}
+
+### Il Dipendente filtra i suoi corsi completati
+# Risposta attesa: 200, assegnazioni 2 e 1 di Giulia
+GET {{baseUrl}}/assegnazioni-corsi?stato=Completato
+Authorization: Bearer {{tokenDipendente}}
+
+### Assegnazioni con uno stato che non esiste
+# Risposta attesa: 400 "Il filtro stato deve essere Assegnato, Completato, Scaduto o Annullato"
+GET {{baseUrl}}/assegnazioni-corsi?stato=Pippo
+Authorization: Bearer {{tokenReferente}}
+
+### Assegnazioni con corso_id non numerico
+# Risposta attesa: 400 "Il filtro corso_id non è valido"
+GET {{baseUrl}}/assegnazioni-corsi?corso_id=abc
+Authorization: Bearer {{tokenReferente}}
+
+### Assegnazioni con dipendente_id non numerico (Referente)
+# Risposta attesa: 400 "Il filtro dipendente_id non è valido"
+GET {{baseUrl}}/assegnazioni-corsi?dipendente_id=abc
+Authorization: Bearer {{tokenReferente}}
+
+### Assegnazioni con una scadenza che non è una data
+# Risposta attesa: 400 "Il filtro scadenza_entro deve essere una data AAAA-MM-GG"
+GET {{baseUrl}}/assegnazioni-corsi?scadenza_entro=2026-02-30
+Authorization: Bearer {{tokenReferente}}
+
+### Assegnazioni senza token
+# Risposta attesa: 401 "Token mancante"
+GET {{baseUrl}}/assegnazioni-corsi
+
 ### Rotta inesistente
 # Risposta attesa: 404 "Rotta non trovata"
 GET {{baseUrl}}/non-esiste
