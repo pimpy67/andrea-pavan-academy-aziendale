@@ -120,7 +120,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | Input | percorso: `id`; corpo: tutti i campi del 7, `attivo` compreso (è così che si riattiva un corso, decisione 8) |
 | Risposta OK | 200, il corso modificato |
 | Errori | 400 "Id non valido" e gli stessi del 7 (stessa funzione `leggiDatiCorso`), 404 "Corso non trovato", 401, 403. Ordine: id → corpo → esistenza |
-| Note | `obbligatorio` e `attivo` mancanti valgono `false` e `true` come nel 7: il form manda sempre tutti i campi. Una sola query `UPDATE ... RETURNING`: nessuna riga = 404 |
+| Note | nel `PUT` `obbligatorio` e `attivo` sono **obbligatori**: se mancano 400 "Obbligatorio deve essere true o false" / "Attivo deve essere true o false", così un corso non attivo non si riattiva per sbaglio (nel `POST` restano facoltativi). Una sola query `UPDATE ... RETURNING`: nessuna riga = 404 |
 | Nota | disattivare un corso non tocca le assegnazioni già esistenti |
 
 ### 9. `PUT /api/corsi/:id/disattiva` ⏳

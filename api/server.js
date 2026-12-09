@@ -565,9 +565,19 @@ app.put('/api/corsi/:id', autentica, soloReferenti, async function (req, res) {
     return res.status(400).json({ errore: 'Id non valido' });
   }
 
-  const datiCorso = leggiDatiCorso(leggiCorpo(req));
+  const corpo = leggiCorpo(req);
+  const datiCorso = leggiDatiCorso(corpo);
   if (datiCorso.errore !== null) {
     return res.status(400).json({ errore: datiCorso.errore });
+  }
+
+  // Nella modifica obbligatorio e attivo vanno sempre mandati: con i valori di partenza della
+  // creazione, un corso non attivo si riattiverebbe per sbaglio se il client non li manda.
+  if (corpo.obbligatorio === undefined) {
+    return res.status(400).json({ errore: 'Obbligatorio deve essere true o false' });
+  }
+  if (corpo.attivo === undefined) {
+    return res.status(400).json({ errore: 'Attivo deve essere true o false' });
   }
 
   // Una sola query: se RETURNING non restituisce righe, il corso non esiste.

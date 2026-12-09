@@ -256,3 +256,13 @@ Dettagli completi e diagramma ER: `docs/modello-dati.md`.
 **Nomi scelti:** nessun nome nuovo. Riusati `id`, `leggiId`, `leggiDatiCorso`, `datiCorso`, `risultato`, "Id non valido", "Corso non trovato".
 
 **Nota sulle prove:** un corpo con lettere accentate mandato con `curl` da Git Bash su Windows non arriva in UTF-8 (la "ù" di "più" è stata salvata male nel corso 7). Il corso è stato ripristinato con i valori del seed da un file SQL in UTF-8. Non è un difetto dell'API: REST Client e il browser mandano UTF-8.
+
+### Modifica a `PUT /api/corsi/:id` (9/12/2026, richiesta dell'utente)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Nel `PUT` `obbligatorio` e `attivo` sono obbligatori: se mancano → 400 (stessi messaggi dei valori non booleani) | con i valori di partenza della creazione (`attivo` → `true`) un corso non attivo si riattiverebbe per sbaglio se il client non li manda | tenerli facoltativi come nel `POST` (era la prima versione) |
+| Nel `POST` restano facoltativi | un corso nuovo parte dai DEFAULT della tabella | – |
+| Il controllo è nella rotta, dopo `leggiDatiCorso` | la funzione resta uguale per le due rotte; nessun nome nuovo | un parametro in più a `leggiDatiCorso` |
+
+**Nomi:** nessun nome nuovo (riusati `corpo` e i due messaggi di `leggiDatiCorso`).
