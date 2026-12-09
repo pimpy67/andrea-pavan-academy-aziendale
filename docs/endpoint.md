@@ -30,7 +30,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | 3 | GET | `/api/utenti/me` | sì | tutti | ✅ |
 | 4 | GET | `/api/utenti/dipendenti` | sì | Referente | ✅ |
 | 5 | GET | `/api/corsi` | sì | Referente | ✅ |
-| 6 | GET | `/api/corsi/:id` | sì | Referente | ⏳ |
+| 6 | GET | `/api/corsi/:id` | sì | Referente | ✅ |
 | 7 | POST | `/api/corsi` | sì | Referente | ⏳ |
 | 8 | PUT | `/api/corsi/:id` | sì | Referente | ⏳ |
 | 9 | PUT | `/api/corsi/:id/disattiva` | sì | Referente | ⏳ |
@@ -43,7 +43,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | 16 | PUT | `/api/assegnazioni-corsi/:id/annulla` | sì | Referente | ⏳ |
 | 17 | GET | `/api/statistiche/academy` | sì | Referente | ⏳ |
 
-**Totale:** 17 endpoint della traccia (5 fatti, 12 da fare), più `/api/salute`.
+**Totale:** 17 endpoint della traccia (6 fatti, 11 da fare), più `/api/salute`.
 
 ---
 
@@ -93,7 +93,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | Errori | 400 se `attivo` non è `true` né `false` ("Il filtro attivo deve essere true o false") o se `categoria` è ripetuta ("Il filtro categoria non è valido"); 401, 403. Un filtro vuoto (`?categoria=`) vale come nessun filtro; una categoria che non c'è dà `[]` |
 | Sicurezza | il Dipendente non vede il catalogo (decisione 9) |
 
-### 6. `GET /api/corsi/:id` ⏳
+### 6. `GET /api/corsi/:id` ✅
 
 | Voce | Contenuto |
 |---|---|

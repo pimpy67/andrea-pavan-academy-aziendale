@@ -88,7 +88,8 @@ Chi si registra da `registrazione.html` diventa sempre Dipendente: i Referenti e
 | `GET /api/utenti/me` | ✅ |
 | `GET /api/utenti/dipendenti` (solo Referente) | ✅ |
 | `GET /api/corsi` (solo Referente, filtri `categoria` e `attivo`) | ✅ |
+| `GET /api/corsi/:id` (solo Referente) | ✅ |
 | Database: `utenti`, `corsi`, `assegnazioni_corsi`, dati di prova, query di verifica | ✅ |
-| Altri endpoint della traccia | da fare: 12 su 17, elenco e ordine in `docs/endpoint.md` |
+| Altri endpoint della traccia | da fare: 11 su 17, elenco e ordine in `docs/endpoint.md` |
 | Frontend: login, registrazione, menu, `home.html` di esempio | ✅ (da adattare ai ruoli della traccia) |
 | Pagine della traccia | da fare (`/piano frontend`, poi `/pagina`) |
