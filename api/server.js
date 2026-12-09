@@ -447,6 +447,23 @@ app.get('/api/corsi', autentica, soloReferenti, async function (req, res) {
   res.json(risultato.rows);
 });
 
+// GET /api/corsi/:id: dettaglio di un corso, anche non attivo (il Referente deve poterlo vedere per riattivarlo).
+app.get('/api/corsi/:id', autentica, soloReferenti, async function (req, res) {
+  // 400 prima di toccare il database: "abc", "0", "-1" o un numero troppo grande non sono id.
+  const id = leggiId(req.params.id);
+  if (id === null) {
+    return res.status(400).json({ errore: 'Id non valido' });
+  }
+
+  const risultato = await pool.query(SELECT_CORSI + ' WHERE corso_id = $1', [id]);
+
+  if (risultato.rows.length === 0) {
+    return res.status(404).json({ errore: 'Corso non trovato' });
+  }
+
+  res.json(risultato.rows[0]);
+});
+
 // ---------------------------------------------------------------
 // Rotte della traccia (aggiunte con /endpoint, una alla volta)
 // ---------------------------------------------------------------

@@ -347,3 +347,14 @@ ORDER BY titolo;
 SELECT corso_id, titolo, categoria, durata_ore, obbligatorio, attivo
 FROM corsi
 ORDER BY titolo;
+
+-- 5.3 GET /api/corsi/7 – dettaglio di un corso non attivo (il Referente lo vede comunque).
+--     Nella rotta: 7 → $1.   Atteso: 1 riga, "Posta elettronica con il vecchio gestionale", attivo = false
+SELECT corso_id, titolo, descrizione, categoria, durata_ore, obbligatorio, attivo
+FROM corsi
+WHERE corso_id = 7;
+
+-- 5.4 GET /api/corsi/999 – corso inesistente.   Atteso: 0 righe (nella rotta diventa 404 "Corso non trovato")
+SELECT corso_id, titolo, descrizione, categoria, durata_ore, obbligatorio, attivo
+FROM corsi
+WHERE corso_id = 999;

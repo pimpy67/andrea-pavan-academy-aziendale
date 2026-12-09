@@ -208,6 +208,40 @@ Authorization: Bearer {{tokenDipendente}}
 # Risposta attesa: 401 "Token mancante"
 GET {{baseUrl}}/corsi
 
+### Dettaglio corso come Referente
+# Risposta attesa: 200 { corso_id: 1, titolo: "Sicurezza sul lavoro – formazione generale", categoria: "Sicurezza", ... }
+GET {{baseUrl}}/corsi/1
+Authorization: Bearer {{tokenReferente}}
+
+### Dettaglio di un corso non attivo
+# Risposta attesa: 200 { corso_id: 7, titolo: "Posta elettronica con il vecchio gestionale", attivo: false, ... }
+GET {{baseUrl}}/corsi/7
+Authorization: Bearer {{tokenReferente}}
+
+### Dettaglio corso con id non numerico
+# Risposta attesa: 400 "Id non valido"
+GET {{baseUrl}}/corsi/abc
+Authorization: Bearer {{tokenReferente}}
+
+### Dettaglio corso con id zero
+# Risposta attesa: 400 "Id non valido"
+GET {{baseUrl}}/corsi/0
+Authorization: Bearer {{tokenReferente}}
+
+### Dettaglio corso inesistente
+# Risposta attesa: 404 "Corso non trovato"
+GET {{baseUrl}}/corsi/999
+Authorization: Bearer {{tokenReferente}}
+
+### Dettaglio corso come Dipendente
+# Risposta attesa: 403 "Operazione non consentita per il tuo ruolo"
+GET {{baseUrl}}/corsi/1
+Authorization: Bearer {{tokenDipendente}}
+
+### Dettaglio corso senza token
+# Risposta attesa: 401 "Token mancante"
+GET {{baseUrl}}/corsi/1
+
 ### Rotta inesistente
 # Risposta attesa: 404 "Rotta non trovata"
 GET {{baseUrl}}/non-esiste

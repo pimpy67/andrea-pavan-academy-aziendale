@@ -115,3 +115,16 @@ Dettagli completi e diagramma ER: `docs/modello-dati.md`.
 | 8 | messaggio 400 per categoria | "Il filtro categoria non è valido" | "Categoria non valida", "Indica una sola categoria" |
 
 **Convenzione decisa dall'utente:** d'ora in poi le variabili che leggono un filtro dalla query string si chiamano `filtro` + nome (`filtroStato`, `filtroCorsoId`, `filtroDipendenteId`, `filtroMese`...).
+
+## Endpoint `GET /api/corsi/:id` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Solo Referente: `autentica` + `soloReferenti` | il Dipendente non vede il catalogo (decisione 9); i dati del corso li vede dentro le sue assegnazioni | aperto a tutti |
+| Id letto con `leggiId` dello scheletro: 400 "Id non valido" per `abc`, `0`, `-1`, `1.5`, `007`, numeri oltre 2147483647 | validazione del percorso prima di toccare il database | lasciare l'errore a PostgreSQL (500) |
+| 404 "Corso non trovato" se la query non trova righe | la risorsa non esiste | 200 con `null` |
+| Anche i corsi non attivi si vedono | il Referente deve poterli aprire per modificarli o riattivarli | 404 sui non attivi |
+| Query = `SELECT_CORSI` + `WHERE corso_id = $1` | stesse colonne dell'elenco, scritte una volta sola | ripetere le colonne |
+| Risposta: la riga così com'è (`risultato.rows[0]`) | nomi delle colonne, come l'elenco | una funzione di formattazione |
+
+**Nomi scelti:** nessun nome nuovo. `id` e "Id non valido" vengono dall'esempio d'uso di `leggiId` nello scheletro, "Corso non trovato" dal piano in `docs/endpoint.md`; riusati `SELECT_CORSI` e `risultato`.
