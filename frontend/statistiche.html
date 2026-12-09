@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Statistiche – Academy aziendale</title>
+  <script>if (localStorage.getItem("tema") === "scuro") { document.documentElement.dataset.tema = "scuro"; }</script>
+  <link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+  <nav id="menu" class="menu"></nav>
+
+  <!-- Statistiche dell'Academy (requisito avanzato, solo Referente): per mese e categoria,
+       numero di assegnazioni, di completamenti e percentuale. Filtri mese, categoria, dipendente. -->
+  <main>
+    <section class="riquadro">
+      <h1>Statistiche</h1>
+      <p class="nota">Il mese è quello della data di assegnazione; le assegnazioni annullate non si contano.</p>
+
+      <div id="modulo-filtri" class="azioni">
+        <div class="campo campo-filtro">
+          <label for="filtro-mese">Mese</label>
+          <!-- type="month" manda già il valore come AAAA-MM, il formato che l'API vuole. -->
+          <input id="filtro-mese" type="month">
+        </div>
+        <div class="campo campo-filtro">
+          <label for="filtro-categoria">Categoria</label>
+          <select id="filtro-categoria">
+            <option value="">Tutte</option>
+          </select>
+        </div>
+        <div class="campo campo-filtro">
+          <label for="filtro-dipendente">Dipendente</label>
+          <select id="filtro-dipendente">
+            <option value="">Tutti</option>
+          </select>
+        </div>
+      </div>
+
+      <p id="messaggio" class="messaggio" hidden></p>
+
+      <div class="tabella-contenitore">
+        <table class="tabella-schede">
+          <thead>
+            <tr>
+              <th>Mese</th>
+              <th>Categoria</th>
+              <th class="numero">Assegnazioni</th>
+              <th class="numero">Completamenti</th>
+              <th class="numero">Percentuale</th>
+            </tr>
+          </thead>
+          <tbody id="elenco-statistiche"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/statistiche.js"></script>
+</body>
+</html>

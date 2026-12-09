@@ -632,3 +632,28 @@ Risultati calcolati a mano dal seed e confrontati con l'API (uguali): settembre 
 |---|---|---|---|
 | 1 | id del `<tbody>` | `elenco-dipendenti` | `righe-dipendenti`, `tabella-dipendenti` |
 | 2 | una riga | `creaRigaDipendente` | `rigaDipendente`, `creaRigaPersona` |
+
+## Pagina `statistiche.html` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Tabella con mese, categoria, assegnazioni, completamenti, percentuale; numeri allineati a destra (classe `numero`) | campi dell'esempio della traccia (`numeroAssegnazioni`, `numeroCompletamenti`, `percentualeCompletamento`) | – |
+| **Nessun grafico e nessuna riga dei totali** | la traccia non li chiede (scelta del 9/12/2026, confermata dall'utente) | grafico a barre CSS, riga "Totale" |
+| Filtro mese con `<input type="month">`, che manda già `AAAA-MM`; in un browser senza selettore (es. Firefox) si scrive a mano e un formato sbagliato dà il 400 dell'API, mostrato nella pagina | formato del parametro `mese` dell'API; all'esame si usa Chrome o Edge | due tendine mese e anno |
+| Tendine categoria (dai corsi, `riempiCategorie`) e dipendente (`riempiDipendenti`) | stesse funzioni comuni di `menu.js` | – |
+| Mese mostrato come `09/2026`, percentuale come `66,67%` (`toLocaleString('it-IT')`, al massimo 2 decimali) | come le date delle altre pagine, con la virgola italiana | mostrare `2026-09` e `66.67` così come arrivano |
+| Nota sotto il titolo: il mese è quello della data di assegnazione, le annullate non si contano | regole di conteggio decise con `/avanzato`: chi legge sa cosa vuol dire il numero | – |
+| "Nessun dato con questi filtri." se la risposta è `[]`; con un errore la tabella si svuota | niente numeri vecchi accanto a un messaggio di errore | – |
+| Voce "Statistiche" nel menu del Referente | la pagina ora esiste | – |
+
+**Nomi scelti** (tutte le proposte, "ok"):
+
+| # | Cosa è | Scelto | Alternative scartate |
+|---|---|---|---|
+| 1 | filtro mese | `filtro-mese` / `filtroMese` | `filtro-periodo`, `scelta-mese` |
+| 2 | id del `<tbody>` | `elenco-statistiche` | `righe-statistiche`, `tabella-statistiche` |
+| 3 | array ed elemento | `statistiche` / `statistica` | `righe`/`riga`, `riepiloghi`/`riepilogo` |
+| 4 | ricarica | `caricaStatistiche` | `caricaRiepilogo`, `mostraStatistiche` |
+| 5 | una riga | `creaRigaStatistica` | `rigaStatistica`, `creaRigaRiepilogo` |
+| 6 | mese leggibile | `formattaMese` | `meseLeggibile`, `scriviMese` |
+| 7 | percentuale leggibile | `formattaPercentuale` | `percentualeLeggibile`, `scriviPercentuale` |
