@@ -591,3 +591,27 @@ Risultati calcolati a mano dal seed e confrontati con l'API (uguali): settembre 
 | 7 | ricarica della tabella | `caricaAssegnazioni` | `caricaElenco`, `mostraAssegnazioni` |
 | 8 | una riga | `creaRigaAssegnazione` | `rigaAssegnazione`, `creaRigaElenco` |
 | 9 | clic su Annulla | `annullaAssegnazione` | `alClicAnnulla`, `segnaAnnullata` |
+
+## Pagina `assegnazione-form.html` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Un solo form per nuova e modifica: senza `?id=` fa `POST /api/assegnazioni-corsi`, con `?id=` si riempie con il `GET` e salva con `PUT` | piano del frontend, pagina 10 | due pagine |
+| Campi con i nomi dell'API; `dipendente_id` e `corso_id` mandati con `Number(...)` | l'API vuole interi JSON | mandare i testi delle tendine |
+| Tendina dei corsi con **solo i corsi attivi** (`GET /corsi?attivo=true`); tendina dei dipendenti con tutti i dipendenti (`riempiDipendenti`, `riempiCorsi` di `menu.js`) | traccia: "un corso non attivo non deve essere proposto per nuove assegnazioni"; anche il `POST` risponde 409 | tutti i corsi con quelli non attivi disabilitati |
+| **In modifica, se il corso dell'assegnazione non è attivo, si aggiunge solo quello alla tendina, con "(non attivo)", e si seleziona** (`aggiungiCorsoNonAttivo`) | verifica dell'utente: senza, la tendina resterebbe su "Scegli il corso…" e salvando si cambierebbe il corso per sbaglio (o 400); il `PUT` accetta il corso non attivo (decisione 15) | lasciare la tendina com'è; mostrare tutti i corsi non attivi |
+| Data di assegnazione facoltativa nel nuovo (vuota = oggi, la mette il server), obbligatoria in modifica (`required` messo da JavaScript) | decisione 12; nel `PUT` l'API la vuole sempre | sempre obbligatoria |
+| In modifica, se l'assegnazione è Completata o Annullata il form si nasconde con un messaggio | stessa regola dell'API (409): i pulsanti/azioni non permessi non si offrono | lasciare il form e mostrare solo il 409 al salvataggio |
+| Errori dell'API mostrati nel messaggio (scadenza precedente, 409 "Il corso non è attivo", 404) | piano, sezione 5 | – |
+| Dopo il salvataggio si torna a `assegnazioni.html?salvato=1` con "Assegnazione salvata." | come per i corsi | restare nel form |
+
+**Nota sulla prova:** nel seed le assegnazioni del corso 7 (non attivo) sono la 9 (Completata) e la 18 (Annullata), quindi non sono modificabili. Il caso "corso disattivato in modifica" si prova creando un'assegnazione e poi disattivando il suo corso (provato via API con un corso temporaneo, poi cancellato).
+
+**Nomi scelti** (tutte le proposte, "ok"):
+
+| # | Cosa è | Scelto | Alternative scartate |
+|---|---|---|---|
+| 1 | id del form | `modulo-assegnazione` | `form-assegnazione`, `modulo-dati-assegnazione` |
+| 2 | invio del form | `salvaAssegnazione` | `inviaAssegnazione`, `registraAssegnazione` |
+| 3 | aggiunge il corso attuale non attivo | `aggiungiCorsoNonAttivo` | `mostraCorsoAttuale`, `aggiungiCorsoMancante` |
+| 4 | sì/no: corso già nella tendina | `ePresente` | `trovato`, `eNellaTendina` |

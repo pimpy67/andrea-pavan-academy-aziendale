@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assegnazione – Academy aziendale</title>
+  <script>if (localStorage.getItem("tema") === "scuro") { document.documentElement.dataset.tema = "scuro"; }</script>
+  <link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+  <nav id="menu" class="menu"></nav>
+
+  <!-- Form dell'assegnazione (solo Referente): senza ?id= crea una nuova assegnazione (POST),
+       con ?id=9 modifica l'assegnazione 9 (PUT). I nomi dei campi sono quelli dell'API. -->
+  <main>
+    <section class="riquadro riquadro-stretto">
+      <p><a href="assegnazioni.html">← Assegnazioni</a></p>
+      <h1 id="titolo-form">Nuova assegnazione</h1>
+
+      <p id="messaggio" class="messaggio" hidden></p>
+
+      <!-- Senza novalidate: required lo controlla già il browser.
+           I controlli che contano li rifà l'API, e i suoi errori compaiono nel messaggio. -->
+      <form id="modulo-assegnazione">
+        <div class="campo">
+          <label for="dipendente_id">Dipendente</label>
+          <select id="dipendente_id" name="dipendente_id" required>
+            <option value="">Scegli il dipendente…</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="corso_id">Corso</label>
+          <!-- Solo i corsi attivi: un corso non attivo non si propone per nuove assegnazioni. -->
+          <select id="corso_id" name="corso_id" required>
+            <option value="">Scegli il corso…</option>
+          </select>
+        </div>
+        <div class="griglia-campi">
+          <div class="campo">
+            <label for="data_assegnazione">Data di assegnazione</label>
+            <input id="data_assegnazione" name="data_assegnazione" type="date">
+            <span class="nota">Per una nuova assegnazione, se resta vuota vale la data di oggi.</span>
+          </div>
+          <div class="campo">
+            <label for="data_scadenza">Data di scadenza</label>
+            <input id="data_scadenza" name="data_scadenza" type="date" required>
+          </div>
+        </div>
+
+        <div class="azioni">
+          <button id="pulsante-salva" class="pulsante" type="submit">Salva</button>
+          <a class="pulsante pulsante-secondario" href="assegnazioni.html">Annulla</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/assegnazione-form.js"></script>
+</body>
+</html>

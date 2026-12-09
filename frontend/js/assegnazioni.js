@@ -136,7 +136,12 @@ async function caricaPagina() {
     }
   }
 
-  await caricaAssegnazioni();
+  const assegnazioni = await caricaAssegnazioni();
+
+  // Ritorno dal form (assegnazione-form.js manda a assegnazioni.html?salvato=1): la conferma.
+  if (assegnazioni !== null && parametri.has('salvato')) {
+    mostraMessaggio(messaggio, 'Assegnazione salvata.', 'successo');
+  }
 
   // Ogni cambio di un filtro ricarica la tabella.
   filtroDipendente.addEventListener('change', caricaAssegnazioni);
