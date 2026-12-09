@@ -179,3 +179,30 @@ Dettagli completi e diagramma ER: `docs/modello-dati.md`.
 | 1 | SELECT del dettaglio | `SELECT_DETTAGLIO_ASSEGNAZIONE` | aggiungere i campi a `SELECT_ASSEGNAZIONI`, `SELECT_ASSEGNAZIONE` |
 | 2 | la riga trovata | `assegnazione` | `riga`, `trovata` |
 | 3 | messaggio 403 | "Puoi vedere solo le tue assegnazioni" | "Assegnazione di un altro dipendente", "Operazione non consentita" |
+
+## Endpoint `POST /api/corsi` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Solo Referente: `autentica` + `soloReferenti` | "solo un referente Academy può creare, modificare o disattivare corsi" | – |
+| Funzione `leggiDatiCorso(corpo)` con tutte le validazioni, riusata da `PUT /api/corsi/:id` | POST e PUT fanno gli stessi controlli: scritti una volta, una correzione vale per tutte e due (come `erroreDatiRichiesta` in app-permessi) | validazioni copiate nelle due rotte |
+| Titolo e categoria obbligatori, puliti con `trim`; solo spazi = vuoto → 400 | "un corso deve avere un titolo / una categoria" | accettare testi di soli spazi |
+| Massimo 100 caratteri il titolo, 50 la categoria | sono le colonne `VARCHAR(100)` e `VARCHAR(50)` dell'analisi: senza controllo il database darebbe un 500 | lasciare l'errore al database |
+| `durata_ore` numero JSON intero da 1 a 2147483647; `"4"` come testo → 400 | "la durata prevista deve essere maggiore di zero", intera (decisione 16), entro una colonna INTEGER | convertire i testi in numero |
+| Descrizione facoltativa: assente, `null` o vuota → `NULL` | la traccia non la rende obbligatoria | salvare la stringa vuota |
+| `obbligatorio` (→ `false`) e `attivo` (→ `true`) facoltativi, solo booleani | stessi valori di partenza del DEFAULT della tabella | accettare `1`, `"si"` |
+| `RETURNING` con le colonne una per una, risposta 201 | il client riceve il corso creato con il suo id | rileggerlo con una seconda query |
+| Query 5.10 con `BEGIN ... ROLLBACK` | provata senza cambiare il database | – |
+
+**Nomi scelti** (tutte le proposte, risposta "ok"):
+
+| # | Cosa è | Scelto | Alternative scartate |
+|---|---|---|---|
+| 1 | funzione di validazione | `leggiDatiCorso` | `validaCorso`, `controllaCorpoCorso` |
+| 2 | oggetto restituito | `datiCorso` | `dati`, `corso` |
+| 3 | campo con il messaggio | `errore` | `messaggioErrore`, `problema` |
+| 4 | durata in ore | `durataOre` | `durata`, `ore` |
+| 5 | messaggio titolo lungo | "Il titolo può avere al massimo 100 caratteri" | "Titolo troppo lungo", "Titolo troppo lungo (massimo 100 caratteri)" |
+| 6 | messaggio categoria lunga | "La categoria può avere al massimo 50 caratteri" | "Categoria troppo lunga", "Categoria troppo lunga (massimo 50 caratteri)" |
+| 7 | messaggio descrizione | "La descrizione deve essere un testo" | "Descrizione non valida", "Il campo descrizione non è valido" |
+| 8 | messaggi booleani | "Obbligatorio deve essere true o false", "Attivo deve essere true o false" | "Campo obbligatorio non valido", "Valore di obbligatorio non valido" |

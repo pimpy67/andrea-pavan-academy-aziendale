@@ -340,6 +340,115 @@ Authorization: Bearer {{tokenReferente}}
 # Risposta attesa: 401 "Token mancante"
 GET {{baseUrl}}/assegnazioni-corsi/4
 
+### Crea corso come Referente
+# Risposta attesa: 201 { corso_id, titolo: "Primo soccorso", categoria: "Sicurezza", durata_ore: 12, obbligatorio: true, attivo: true }
+POST {{baseUrl}}/corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "titolo": "Primo soccorso",
+  "descrizione": "Addetti al primo soccorso aziendale.",
+  "categoria": "Sicurezza",
+  "durata_ore": 12,
+  "obbligatorio": true
+}
+
+### Crea corso con i soli campi obbligatori
+# Risposta attesa: 201 con descrizione null, obbligatorio false, attivo true
+POST {{baseUrl}}/corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "titolo": "Fogli di calcolo per principianti",
+  "categoria": "Informatica",
+  "durata_ore": 6
+}
+
+### Crea corso con titolo di soli spazi
+# Risposta attesa: 400 "Titolo obbligatorio"
+POST {{baseUrl}}/corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "titolo": "   ",
+  "categoria": "Sicurezza",
+  "durata_ore": 4
+}
+
+### Crea corso senza categoria
+# Risposta attesa: 400 "Categoria obbligatoria"
+POST {{baseUrl}}/corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "titolo": "Corso senza categoria",
+  "durata_ore": 4
+}
+
+### Crea corso con durata zero
+# Risposta attesa: 400 "La durata deve essere un numero intero maggiore di zero"
+POST {{baseUrl}}/corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "titolo": "Corso di zero ore",
+  "categoria": "Sicurezza",
+  "durata_ore": 0
+}
+
+### Crea corso con durata scritta come testo
+# Risposta attesa: 400 "La durata deve essere un numero intero maggiore di zero"
+POST {{baseUrl}}/corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "titolo": "Corso con durata testo",
+  "categoria": "Sicurezza",
+  "durata_ore": "4"
+}
+
+### Crea corso con obbligatorio non booleano
+# Risposta attesa: 400 "Obbligatorio deve essere true o false"
+POST {{baseUrl}}/corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "titolo": "Corso",
+  "categoria": "Sicurezza",
+  "durata_ore": 4,
+  "obbligatorio": "si"
+}
+
+### Crea corso come Dipendente
+# Risposta attesa: 403 "Operazione non consentita per il tuo ruolo"
+POST {{baseUrl}}/corsi
+Authorization: Bearer {{tokenDipendente}}
+Content-Type: application/json
+
+{
+  "titolo": "Corso del dipendente",
+  "categoria": "Sicurezza",
+  "durata_ore": 4
+}
+
+### Crea corso senza token
+# Risposta attesa: 401 "Token mancante"
+POST {{baseUrl}}/corsi
+Content-Type: application/json
+
+{
+  "titolo": "Corso",
+  "categoria": "Sicurezza",
+  "durata_ore": 4
+}
+
 ### Rotta inesistente
 # Risposta attesa: 404 "Rotta non trovata"
 GET {{baseUrl}}/non-esiste

@@ -31,7 +31,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | 4 | GET | `/api/utenti/dipendenti` | sì | Referente | ✅ |
 | 5 | GET | `/api/corsi` | sì | Referente | ✅ |
 | 6 | GET | `/api/corsi/:id` | sì | Referente | ✅ |
-| 7 | POST | `/api/corsi` | sì | Referente | ⏳ |
+| 7 | POST | `/api/corsi` | sì | Referente | ✅ |
 | 8 | PUT | `/api/corsi/:id` | sì | Referente | ⏳ |
 | 9 | PUT | `/api/corsi/:id/disattiva` | sì | Referente | ⏳ |
 | 10 | DELETE | `/api/corsi/:id` | sì | Referente | ⏳ |
@@ -43,7 +43,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | 16 | PUT | `/api/assegnazioni-corsi/:id/annulla` | sì | Referente | ⏳ |
 | 17 | GET | `/api/statistiche/academy` | sì | Referente | ⏳ |
 
-**Totale:** 17 endpoint della traccia (8 fatti, 9 da fare), più `/api/salute`.
+**Totale:** 17 endpoint della traccia (9 fatti, 8 da fare), più `/api/salute`.
 
 ---
 
@@ -102,15 +102,15 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | Risposta OK | 200, il corso (stessi campi del 5) |
 | Errori | 400 id non valido, 404 "Corso non trovato", 401, 403 |
 
-### 7. `POST /api/corsi` ⏳
+### 7. `POST /api/corsi` ✅
 
 | Voce | Contenuto |
 |---|---|
 | Ruoli | Referente |
 | Input | corpo: `titolo` (obbligatorio, max 100), `descrizione` (facoltativa), `categoria` (obbligatoria, max 50), `durata_ore` (intero > 0), `obbligatorio` (booleano, facoltativo → `false`), `attivo` (booleano, facoltativo → `true`) |
 | Risposta OK | 201, il corso creato |
-| Errori | 400 "Titolo obbligatorio" / "Categoria obbligatoria" / "La durata deve essere un numero intero maggiore di zero" / booleani non validi; 401, 403 |
-| Sicurezza | validazioni della traccia lato server (titolo, categoria, durata > 0); testi con `btrim` |
+| Errori | 400 "Titolo obbligatorio" / "Categoria obbligatoria" (anche solo spazi) / "Il titolo può avere al massimo 100 caratteri" / "La categoria può avere al massimo 50 caratteri" / "La descrizione deve essere un testo" / "La durata deve essere un numero intero maggiore di zero" (anche `"4"` come testo, `2.5`, oltre 2147483647) / "Obbligatorio deve essere true o false" / "Attivo deve essere true o false" / "JSON non valido"; 401, 403 |
+| Sicurezza | validazioni della traccia lato server con `leggiDatiCorso` (riusata dal `PUT`); testi puliti con `trim` |
 
 ### 8. `PUT /api/corsi/:id` ⏳
 

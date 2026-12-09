@@ -464,6 +464,99 @@ app.get('/api/corsi/:id', autentica, soloReferenti, async function (req, res) {
   res.json(risultato.rows[0]);
 });
 
+// Controlla il corpo di un corso: la usano la creazione (POST) e la modifica (PUT),
+// così le validazioni della traccia sono scritte una volta sola.
+// Restituisce { errore: null, titolo, descrizione, categoria, durataOre, obbligatorio, attivo }
+// con i valori puliti, oppure { errore: 'messaggio' } → la rotta risponde 400.
+function leggiDatiCorso(corpo) {
+  // Traccia: "un corso deve avere un titolo" e "una categoria". Solo spazi = vuoto.
+  if (typeof corpo.titolo !== 'string' || corpo.titolo.trim() === '') {
+    return { errore: 'Titolo obbligatorio' };
+  }
+  const titolo = corpo.titolo.trim();
+  // Le lunghezze sono quelle delle colonne VARCHAR: oltre, PostgreSQL darebbe un 500.
+  if (titolo.length > 100) {
+    return { errore: 'Il titolo può avere al massimo 100 caratteri' };
+  }
+
+  if (typeof corpo.categoria !== 'string' || corpo.categoria.trim() === '') {
+    return { errore: 'Categoria obbligatoria' };
+  }
+  const categoria = corpo.categoria.trim();
+  if (categoria.length > 50) {
+    return { errore: 'La categoria può avere al massimo 50 caratteri' };
+  }
+
+  // Descrizione facoltativa: assente o vuota diventa NULL nel database.
+  let descrizione = null;
+  if (corpo.descrizione !== undefined && corpo.descrizione !== null) {
+    if (typeof corpo.descrizione !== 'string') {
+      return { errore: 'La descrizione deve essere un testo' };
+    }
+    if (corpo.descrizione.trim() !== '') {
+      descrizione = corpo.descrizione.trim();
+    }
+  }
+
+  // Traccia: "la durata prevista deve essere maggiore di zero". Intero (decisione 16), al massimo
+  // quanto sta in una colonna INTEGER; "4" scritto come testo non è un numero.
+  const durataOre = corpo.durata_ore;
+  if (!Number.isInteger(durataOre) || durataOre < 1 || durataOre > 2147483647) {
+    return { errore: 'La durata deve essere un numero intero maggiore di zero' };
+  }
+
+  // Facoltativi, con gli stessi valori di partenza del DEFAULT della tabella.
+  let obbligatorio = false;
+  if (corpo.obbligatorio !== undefined) {
+    if (typeof corpo.obbligatorio !== 'boolean') {
+      return { errore: 'Obbligatorio deve essere true o false' };
+    }
+    obbligatorio = corpo.obbligatorio;
+  }
+
+  let attivo = true;
+  if (corpo.attivo !== undefined) {
+    if (typeof corpo.attivo !== 'boolean') {
+      return { errore: 'Attivo deve essere true o false' };
+    }
+    attivo = corpo.attivo;
+  }
+
+  return {
+    errore: null,
+    titolo: titolo,
+    descrizione: descrizione,
+    categoria: categoria,
+    durataOre: durataOre,
+    obbligatorio: obbligatorio,
+    attivo: attivo,
+  };
+}
+
+// POST /api/corsi: crea un corso. Solo il Referente ("solo un referente può creare ... corsi").
+app.post('/api/corsi', autentica, soloReferenti, async function (req, res) {
+  const datiCorso = leggiDatiCorso(leggiCorpo(req));
+  if (datiCorso.errore !== null) {
+    return res.status(400).json({ errore: datiCorso.errore });
+  }
+
+  const inserito = await pool.query(
+    `INSERT INTO corsi (titolo, descrizione, categoria, durata_ore, obbligatorio, attivo)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     RETURNING corso_id, titolo, descrizione, categoria, durata_ore, obbligatorio, attivo`,
+    [
+      datiCorso.titolo,
+      datiCorso.descrizione,
+      datiCorso.categoria,
+      datiCorso.durataOre,
+      datiCorso.obbligatorio,
+      datiCorso.attivo,
+    ]
+  );
+
+  res.status(201).json(inserito.rows[0]);
+});
+
 // ---------------------------------------------------------------
 // Assegnazioni dei corsi
 // ---------------------------------------------------------------

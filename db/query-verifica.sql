@@ -419,3 +419,12 @@ WHERE a.assegnazione_id = 3;
 SELECT a.assegnazione_id, a.dipendente_id
 FROM assegnazioni_corsi a
 WHERE a.assegnazione_id = 999;
+
+-- 5.10 POST /api/corsi – crea un corso e restituisce la riga creata (dentro BEGIN ... ROLLBACK: il database non cambia).
+--      Nella rotta: titolo → $1, descrizione → $2, categoria → $3, durata_ore → $4, obbligatorio → $5, attivo → $6.
+--      Atteso: 1 riga con corso_id 9 (o successivo), "Primo soccorso", Sicurezza, 12 ore, obbligatorio, attivo
+BEGIN;
+INSERT INTO corsi (titolo, descrizione, categoria, durata_ore, obbligatorio, attivo)
+VALUES ('Primo soccorso', 'Addetti al primo soccorso aziendale.', 'Sicurezza', 12, true, true)
+RETURNING corso_id, titolo, descrizione, categoria, durata_ore, obbligatorio, attivo;
+ROLLBACK;
