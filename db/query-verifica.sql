@@ -398,3 +398,24 @@ JOIN corsi c  ON c.corso_id  = a.corso_id
 JOIN utenti u ON u.utente_id = a.dipendente_id
 WHERE a.corso_id = 1 AND a.data_scadenza <= '2026-10-31'
 ORDER BY a.data_scadenza, a.assegnazione_id;
+
+-- 5.8 GET /api/assegnazioni-corsi/3 – dettaglio: i campi dell'elenco più descrizione e obbligatorio del corso.
+--     Nella rotta: 3 → $1. Poi l'API confronta dipendente_id con l'id del token (3 = Giulia: sua; Luca: 403).
+--     Atteso: 1 riga, Excel avanzato, Giulia Rossi (3), stato "Scaduto" (scadenza 2026-11-30 passata)
+SELECT a.assegnazione_id, a.corso_id, c.titolo, c.descrizione, c.categoria, c.durata_ore, c.obbligatorio,
+       a.dipendente_id, u.nome, u.cognome,
+       a.data_assegnazione, a.data_scadenza,
+       CASE
+           WHEN a.stato = 'Assegnato' AND a.data_scadenza < CURRENT_DATE THEN 'Scaduto'
+           ELSE a.stato
+       END AS stato,
+       a.data_completamento
+FROM assegnazioni_corsi a
+JOIN corsi c  ON c.corso_id  = a.corso_id
+JOIN utenti u ON u.utente_id = a.dipendente_id
+WHERE a.assegnazione_id = 3;
+
+-- 5.9 GET /api/assegnazioni-corsi/999 – inesistente.   Atteso: 0 righe (nella rotta: 404 "Assegnazione non trovata")
+SELECT a.assegnazione_id, a.dipendente_id
+FROM assegnazioni_corsi a
+WHERE a.assegnazione_id = 999;

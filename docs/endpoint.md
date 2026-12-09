@@ -36,14 +36,14 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | 9 | PUT | `/api/corsi/:id/disattiva` | sì | Referente | ⏳ |
 | 10 | DELETE | `/api/corsi/:id` | sì | Referente | ⏳ |
 | 11 | GET | `/api/assegnazioni-corsi` | sì | Dipendente (solo le sue), Referente (tutte) | ✅ |
-| 12 | GET | `/api/assegnazioni-corsi/:id` | sì | Dipendente (solo la sua), Referente | ⏳ |
+| 12 | GET | `/api/assegnazioni-corsi/:id` | sì | Dipendente (solo la sua), Referente | ✅ |
 | 13 | POST | `/api/assegnazioni-corsi` | sì | Referente | ⏳ |
 | 14 | PUT | `/api/assegnazioni-corsi/:id` | sì | Referente | ⏳ |
 | 15 | PUT | `/api/assegnazioni-corsi/:id/completa` | sì | Dipendente (solo la sua) | ⏳ |
 | 16 | PUT | `/api/assegnazioni-corsi/:id/annulla` | sì | Referente | ⏳ |
 | 17 | GET | `/api/statistiche/academy` | sì | Referente | ⏳ |
 
-**Totale:** 17 endpoint della traccia (7 fatti, 10 da fare), più `/api/salute`.
+**Totale:** 17 endpoint della traccia (8 fatti, 9 da fare), più `/api/salute`.
 
 ---
 
@@ -152,7 +152,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | Errori | 400 se `stato` non è tra i 4 (scritto esattamente così, maiuscola compresa), `corso_id` / `dipendente_id` non interi (solo per il Referente: al Dipendente il `dipendente_id` viene ignorato anche se non valido), `scadenza_entro` non è una data esistente, `categoria` ripetuta; 401. Filtro vuoto = nessun filtro |
 | Sicurezza | se il ruolo è Dipendente, il server aggiunge `dipendente_id = req.utente.id` e **ignora** il `dipendente_id` della query (decisione 10). Esempio: Giulia vede solo le assegnazioni 1-6; Paolo riceve `[]` |
 
-### 12. `GET /api/assegnazioni-corsi/:id` ⏳
+### 12. `GET /api/assegnazioni-corsi/:id` ✅
 
 | Voce | Contenuto |
 |---|---|
@@ -160,7 +160,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | Input | percorso: `id` |
 | Risposta OK | 200, l'assegnazione con i campi del 11 più `descrizione` e `obbligatorio` del corso |
 | Stato Scaduto | **calcolato nella query**, come nel 11: `'Scaduto'` se `stato = 'Assegnato' AND data_scadenza < CURRENT_DATE`, altrimenti il valore salvato. Esempio: assegnazione 3 di Giulia → `Scaduto` |
-| Errori | 400, 404 "Assegnazione non trovata", **403** se un Dipendente chiede un'assegnazione non sua (Giulia → assegnazione 7 di Luca), 401 |
+| Errori | 400 "Id non valido", 404 "Assegnazione non trovata", **403** "Puoi vedere solo le tue assegnazioni" se un Dipendente chiede un'assegnazione non sua (Giulia → assegnazione 7 di Luca), 401 |
 
 ### 13. `POST /api/assegnazioni-corsi` ⏳
 

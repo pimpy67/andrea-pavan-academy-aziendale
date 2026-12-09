@@ -306,6 +306,40 @@ Authorization: Bearer {{tokenReferente}}
 # Risposta attesa: 401 "Token mancante"
 GET {{baseUrl}}/assegnazioni-corsi
 
+### Dettaglio assegnazione: Giulia apre la sua
+# Risposta attesa: 200, assegnazione 4, Privacy e GDPR, con descrizione e obbligatorio: true, stato "Assegnato"
+GET {{baseUrl}}/assegnazioni-corsi/4
+Authorization: Bearer {{tokenDipendente}}
+
+### Dettaglio assegnazione scaduta: Giulia apre la 3
+# Risposta attesa: 200, Excel avanzato, stato "Scaduto" (calcolato)
+GET {{baseUrl}}/assegnazioni-corsi/3
+Authorization: Bearer {{tokenDipendente}}
+
+### Dettaglio assegnazione di un altro: Giulia apre la 7 di Luca
+# Risposta attesa: 403 "Puoi vedere solo le tue assegnazioni"
+GET {{baseUrl}}/assegnazioni-corsi/7
+Authorization: Bearer {{tokenDipendente}}
+
+### Dettaglio assegnazione come Referente (qualsiasi)
+# Risposta attesa: 200, assegnazione 7 di Luca Verdi, Completato il 2026-10-15
+GET {{baseUrl}}/assegnazioni-corsi/7
+Authorization: Bearer {{tokenReferente}}
+
+### Dettaglio assegnazione con id non valido
+# Risposta attesa: 400 "Id non valido"
+GET {{baseUrl}}/assegnazioni-corsi/abc
+Authorization: Bearer {{tokenReferente}}
+
+### Dettaglio assegnazione inesistente
+# Risposta attesa: 404 "Assegnazione non trovata"
+GET {{baseUrl}}/assegnazioni-corsi/999
+Authorization: Bearer {{tokenReferente}}
+
+### Dettaglio assegnazione senza token
+# Risposta attesa: 401 "Token mancante"
+GET {{baseUrl}}/assegnazioni-corsi/4
+
 ### Rotta inesistente
 # Risposta attesa: 404 "Rotta non trovata"
 GET {{baseUrl}}/non-esiste

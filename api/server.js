@@ -567,6 +567,43 @@ app.get('/api/assegnazioni-corsi', autentica, async function (req, res) {
   res.json(risultato.rows);
 });
 
+// Dettaglio: i campi dell'elenco più descrizione e obbligatorio del corso.
+// Testo separato da SELECT_ASSEGNAZIONI per non cambiare la risposta dell'elenco; il CASE dello
+// Scaduto è lo stesso e va tenuto uguale nei due testi.
+const SELECT_DETTAGLIO_ASSEGNAZIONE = `
+  SELECT a.assegnazione_id, a.corso_id, c.titolo, c.descrizione, c.categoria, c.durata_ore, c.obbligatorio,
+         a.dipendente_id, u.nome, u.cognome,
+         a.data_assegnazione, a.data_scadenza,
+         CASE
+           WHEN a.stato = 'Assegnato' AND a.data_scadenza < CURRENT_DATE THEN 'Scaduto'
+           ELSE a.stato
+         END AS stato,
+         a.data_completamento
+  FROM assegnazioni_corsi a
+  JOIN corsi c  ON c.corso_id  = a.corso_id
+  JOIN utenti u ON u.utente_id = a.dipendente_id`;
+
+// GET /api/assegnazioni-corsi/:id: il Referente apre qualsiasi assegnazione, il Dipendente solo le sue.
+app.get('/api/assegnazioni-corsi/:id', autentica, async function (req, res) {
+  const id = leggiId(req.params.id);
+  if (id === null) {
+    return res.status(400).json({ errore: 'Id non valido' });
+  }
+
+  const risultato = await pool.query(SELECT_DETTAGLIO_ASSEGNAZIONE + ' WHERE a.assegnazione_id = $1', [id]);
+  if (risultato.rows.length === 0) {
+    return res.status(404).json({ errore: 'Assegnazione non trovata' });
+  }
+  const assegnazione = risultato.rows[0];
+
+  // Il proprietario si confronta con l'id del token, mai con un dato mandato dal client.
+  if (req.utente.ruolo === 'Dipendente' && assegnazione.dipendente_id !== req.utente.id) {
+    return res.status(403).json({ errore: 'Puoi vedere solo le tue assegnazioni' });
+  }
+
+  res.json(assegnazione);
+});
+
 // ---------------------------------------------------------------
 // Rotte della traccia (aggiunte con /endpoint, una alla volta)
 // ---------------------------------------------------------------

@@ -160,3 +160,22 @@ Dettagli completi e diagramma ER: `docs/modello-dati.md`.
 | 10 | messaggio 400 corso_id | "Il filtro corso_id non è valido" | "Id del corso non valido", "Corso non valido" |
 | 11 | messaggio 400 dipendente_id | "Il filtro dipendente_id non è valido" | "Id del dipendente non valido", "Dipendente non valido" |
 | 12 | messaggio 400 scadenza_entro | "Il filtro scadenza_entro deve essere una data AAAA-MM-GG" | "Data di scadenza non valida", "Il filtro scadenza_entro non è valido" |
+
+## Endpoint `GET /api/assegnazioni-corsi/:id` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Solo `autentica`; il controllo del proprietario è dentro la rotta | la usano i due ruoli; per sapere di chi è l'assegnazione bisogna prima leggerla | un middleware di ruolo |
+| Ordine 400 (id) → 404 (non esiste) → 403 (non è tua) | regola del progetto: prima i dati, poi l'esistenza, poi il permesso | 403 prima del 404 |
+| Dipendente: 403 se `assegnazione.dipendente_id !== req.utente.id` | "impedire che un dipendente possa accedere alle assegnazioni di altri"; l'id viene dal token | filtrare con `AND dipendente_id = $2` e rispondere 404 |
+| Testo separato `SELECT_DETTAGLIO_ASSEGNAZIONE` (elenco + `descrizione`, `obbligatorio`) | non cambia la risposta dell'elenco, già fatto e provato. Prezzo: il CASE dello Scaduto è scritto due volte (commento nel codice: tenerli uguali) | aggiungere i due campi a `SELECT_ASSEGNAZIONI` (un solo CASE, ma elenco da riprovare) |
+| Stato Scaduto calcolato con lo stesso CASE dell'elenco | decisione 4: la 3 di Giulia esce "Scaduto" | – |
+| Query 5.8 e 5.9 in `db/query-verifica.sql` | provano il dettaglio e il caso inesistente | – |
+
+**Nomi scelti** (tutte le proposte, risposta "ok"):
+
+| # | Cosa è | Scelto | Alternative scartate |
+|---|---|---|---|
+| 1 | SELECT del dettaglio | `SELECT_DETTAGLIO_ASSEGNAZIONE` | aggiungere i campi a `SELECT_ASSEGNAZIONI`, `SELECT_ASSEGNAZIONE` |
+| 2 | la riga trovata | `assegnazione` | `riga`, `trovata` |
+| 3 | messaggio 403 | "Puoi vedere solo le tue assegnazioni" | "Assegnazione di un altro dipendente", "Operazione non consentita" |
