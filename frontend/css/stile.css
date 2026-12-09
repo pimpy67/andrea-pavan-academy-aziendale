@@ -9,8 +9,8 @@
   --colore-primario-scuro: #1e3a8a;
   --colore-testo: #1f2937;
   --colore-testo-tenue: #6b7280;
-  --colore-sfondo: #f3f4f6;
-  --colore-superficie: #ffffff;
+  --colore-sfondo: #d6dae0;        /* fondo della pagina: un po' più scuro dei riquadri */
+  --colore-superficie: #e7eaee;    /* riquadri e tabelle: grigio chiaro invece del bianco */
   --colore-bordo: #d1d5db;
   --colore-successo: #15803d;
   --colore-successo-sfondo: #dcfce7;
@@ -19,9 +19,9 @@
   --colore-attesa: #a16207;
   --colore-attesa-sfondo: #fef9c3;
   --colore-neutro: #4b5563;        /* stati spenti: Annullato, Non attivo */
-  --colore-neutro-sfondo: #e5e7eb;
+  --colore-neutro-sfondo: #d1d5db;
   --colore-su-primario: #ffffff;   /* testo sopra il colore primario (menu, pulsanti) */
-  --colore-campo: #ffffff;         /* sfondo di campi e pulsanti secondari */
+  --colore-campo: #f3f4f6;         /* sfondo di campi e pulsanti secondari: quasi bianco, si stacca dal riquadro */
   --colore-info-sfondo: #e0e7ff;
   --colore-menu-testo: #ffffff;
   color-scheme: light;
@@ -69,7 +69,7 @@ body {
 }
 
 main {
-  max-width: 1000px;
+  max-width: 1280px; /* abbastanza per le 9 colonne di Assegnazioni senza scorrere di lato */
   margin: 0 auto;
   padding: 24px 16px;
 }
@@ -155,9 +155,11 @@ a {
   margin-bottom: 24px;
 }
 
-.riquadro-stretto {
-  max-width: 420px;
-  margin: 40px auto;
+/* Pagine con un form (login, registrazione, corso, assegnazione): il riquadro è largo come
+   in tutte le altre pagine, così la larghezza resta costante; stretti sono solo i campi,
+   perché una casella lunga quanto lo schermo si legge e si compila male. */
+.riquadro-stretto form {
+  max-width: 560px;
 }
 
 .campo {
@@ -195,8 +197,15 @@ textarea:focus {
   outline-offset: 1px;
 }
 
+/* Vale sia per <button> sia per <a class="pulsante"> (es. "Modifica"): stessa altezza,
+   testo centrato e niente sottolineatura, così un collegamento e un pulsante sono identici. */
 .pulsante {
   font: inherit;
+  line-height: 1.5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   padding: 8px 16px;
   border: 1px solid transparent;
   border-radius: var(--raggio);
@@ -365,20 +374,54 @@ th {
   max-width: 260px;
 }
 
-/* Motivazione e descrizione possono essere lunghe: vanno a capo invece di allargare la tabella */
-.tabella-schede td[data-etichetta='Motivazione'],
+/* La descrizione può essere lunga: va a capo invece di allargare la tabella */
 .tabella-schede td[data-etichetta='Descrizione'] {
   max-width: 280px;
   overflow-wrap: anywhere;
 }
 
+/* Righe delle tabelle tutte della stessa altezza: c'è posto per i pulsanti (Modifica, Annulla...)
+   e per un titolo su due righe; il contenuto sta in mezzo, in verticale. */
+.tabella-schede tbody tr {
+  height: 68px; /* in una tabella l'altezza della riga fa da minimo: un testo più lungo la allunga */
+}
+
+.tabella-schede td {
+  vertical-align: middle;
+}
+
+/* I pulsanti di una riga: affiancati e tutti della stessa larghezza minima */
+.tabella-schede td[data-etichetta='Azioni'] .azioni {
+  flex-wrap: nowrap;
+}
+
+.tabella-schede .pulsante {
+  min-width: 104px;
+}
+
+/* Le intestazioni sono corte ("Assegnato il", "Completato il"): sempre su una riga */
+.tabella-schede th {
+  white-space: nowrap;
+}
+
+/* Date, durata e stato sono corti: non vanno mai a capo */
+.tabella-schede td[data-etichetta='Durata'],
+.tabella-schede td[data-etichetta='Assegnato il'],
+.tabella-schede td[data-etichetta='Scadenza'],
+.tabella-schede td[data-etichetta='Stato'],
+.tabella-schede td[data-etichetta='Completato il'] {
+  white-space: nowrap;
+}
+
+/* La colonna Corso ha i testi più lunghi (es. "Posta elettronica con il vecchio gestionale"):
+   più larga, così va a capo meno. Vale in miei-corsi, dashboard del Dipendente e assegnazioni. */
+.tabella-schede td[data-etichetta='Corso'] {
+  min-width: 220px;
+}
+
 /* Numeri allineati a destra, così le cifre si leggono in colonna */
 .numero {
   text-align: right;
-}
-
-tfoot th {
-  border-bottom: none;
 }
 
 /* Scheda di dettaglio (<dl>): etichetta a sinistra, valore a destra; sul telefono uno sotto l'altro */
@@ -397,47 +440,6 @@ tfoot th {
 .elenco-dati dd {
   margin: 0;
   overflow-wrap: anywhere; /* una descrizione lunga va a capo invece di allargare la pagina */
-}
-
-/* ---------------------------------------------------------------------
-   Grafico a barre (statistiche): solo HTML e CSS
-   --------------------------------------------------------------------- */
-
-.grafico-barre {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.grafico-barre li {
-  display: grid;
-  grid-template-columns: 220px 1fr; /* etichetta a sinistra, barra a destra */
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
-.grafico-etichetta {
-  font-size: 0.9rem;
-}
-
-.grafico-binario {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.grafico-barra {
-  height: 20px;
-  min-width: 4px;
-  background: var(--colore-primario);
-  border-radius: 0 var(--raggio) var(--raggio) 0;
-}
-
-.grafico-valore {
-  font-size: 0.85rem;
-  white-space: nowrap;
-  color: var(--colore-testo-tenue);
 }
 
 /* ---------------------------------------------------------------------
@@ -484,27 +486,25 @@ tfoot th {
     padding: 6px 12px;
   }
 
-  .tabella-schede td[data-etichetta='Motivazione'],
+  .tabella-schede td[data-etichetta='Corso'] {
+    min-width: 0; /* sul telefono ogni cella occupa già tutta la riga */
+  }
+
+  /* Sul telefono ogni riga è una scheda: altezza libera e pulsanti che vanno a capo */
+  .tabella-schede tbody tr {
+    height: auto;
+  }
+
+  .tabella-schede td[data-etichetta='Azioni'] .azioni {
+    flex-wrap: wrap;
+  }
+
   .tabella-schede td[data-etichetta='Descrizione'] {
     max-width: none;
   }
 
-  /* Il totale: "Totale" a sinistra e il numero a destra, sulla stessa riga */
-  .tabella-schede tfoot tr {
-    display: flex;
-    justify-content: space-between;
-    border: none;
-  }
-
   .tabella-schede .numero {
     text-align: left;
-  }
-
-  /* Nel grafico l'etichetta va sopra la barra */
-  .grafico-barre li {
-    grid-template-columns: 1fr;
-    gap: 2px;
-    margin-bottom: 12px;
   }
 
   .tabella-schede td::before {

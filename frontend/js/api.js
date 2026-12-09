@@ -50,7 +50,7 @@ function cancellaSessione() {
 // ---------------------------------------------------------------------
 
 // Chiama l'API e restituisce il JSON della risposta (null per il 204 senza corpo).
-// percorso: la parte dopo /api, es. '/categorie' o '/richieste/1'.
+// percorso: la parte dopo /api, es. '/corsi' o '/assegnazioni-corsi/3'.
 // opzioni (facoltativo): un oggetto con metodo ('GET' se manca) e corpo (i dati da mandare).
 // Esempi:
 //   const io = await chiamaApi('/utenti/me');
@@ -159,12 +159,4 @@ function dataOppureTrattino(testo) {
     return '–';
   }
   return data;
-}
-
-// Periodo da una data a un'altra: '29/10/2026 – 03/11/2026', oppure una data sola se dura un giorno.
-function formattaPeriodo(inizio, fine) {
-  if (inizio === fine) {
-    return formattaData(inizio);
-  }
-  return formattaData(inizio) + ' – ' + formattaData(fine);
 }

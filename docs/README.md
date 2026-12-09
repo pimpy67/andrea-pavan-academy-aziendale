@@ -2,16 +2,18 @@
 
 ## In questa cartella: i file dei comandi d'esame
 
-Nello scheletro non ci sono ancora: li creano i comandi, sempre con questi percorsi.
+Scritti durante l'esame dai comandi personalizzati.
 
 | File | Cosa contiene | Chi lo scrive |
 |---|---|---|
-| `analisi-traccia.md` | Ruoli, tabelle, endpoint, pagine e decisioni ricavati dalla traccia | `/analisi` |
+| `traccia-originale.pdf` | La traccia d'esame originale (in testo: `traccia-esame.md`, nella radice) | – |
+| `analisi-traccia.md` | Ruoli, tabelle, endpoint, pagine e decisioni ricavati dalla traccia; sezione 7: le decisioni sul requisito avanzato | `/analisi`, `/avanzato` |
 | `modello-dati.md` | Tabelle, relazioni e `ON DELETE` scelti, con il motivo | `/database` |
 | `endpoint.md` | Tabella di tutti gli endpoint: input, risposte, errori, regole per ruolo | `/piano api`, poi `/endpoint` |
-| `frontend.md` | Piano delle pagine | `/piano frontend` |
-| `diario-scelte.md` | Le scelte fatte endpoint per endpoint, con il perché | `/endpoint` |
-| `decisioni-requisito-avanzato.md` | Le decisioni sul requisito avanzato, con pro e contro | `/avanzato` |
+| `frontend.md` | Piano delle pagine, con lo stato di ognuna | `/piano frontend`, poi `/pagina` |
+| `diario-scelte.md` | Le scelte fatte endpoint per endpoint e pagina per pagina, con il perché e i nomi scelti | `/endpoint`, `/pagina` |
+| `controllo-sicurezza.md` | Il controllo di sicurezza: i 10 punti, le prove e i limiti noti | `/sicurezza` |
+| `prova-finale.md` | La checklist dei casi d'uso: quelli da provare nel browser e quelli verificati dal backend | `/consegna` |
 
 ## `metodo/`: vale per ogni traccia
 
@@ -26,7 +28,7 @@ Nello scheletro non ci sono ancora: li creano i comandi, sempre con questi perco
 
 ## `spiegazioni/`: concetti da ripassare
 
-Gli esempi delle spiegazioni usano una traccia inventata (prenotazioni di una sala prove): i concetti valgono per qualsiasi traccia. La simulazione di partenza è app-permessi.
+Le prime due spiegazioni vengono dallo scheletro e usano una traccia inventata (prenotazioni di una sala prove): i concetti valgono per qualsiasi traccia. `requisito-avanzato.md` è scritta per l'Academy, con i dati del seed.
 
 | File | Cosa contiene |
 |---|---|

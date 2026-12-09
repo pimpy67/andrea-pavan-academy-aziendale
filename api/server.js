@@ -146,8 +146,8 @@ function autentica(req, res, next) {
 //   403 Forbidden:    sappiamo chi sei, ma non hai il permesso
 // Il ruolo viene letto dal token: se cambia nel database, vale dal login successivo.
 //
-// DA ADATTARE ALLA TRACCIA: copia questa funzione per ogni ruolo che serve
-// (es. soloReferenti e soloDipendenti) e cambia nome e testo del ruolo.
+// Una funzione completa per ogni ruolo (niente funzioni che restituiscono funzioni):
+// questa per il Referente, soloDipendenti (qui sotto) per il Dipendente.
 // Uso: app.delete('/api/qualcosa/:id', autentica, soloReferenti, async function (req, res) { ... });
 function soloReferenti(req, res, next) {
   if (req.utente === undefined) {
@@ -1161,16 +1161,6 @@ app.get('/api/statistiche/academy', autentica, soloReferenti, async function (re
   const risultato = await pool.query(testoQuery, valori);
   res.json(risultato.rows);
 });
-
-// ---------------------------------------------------------------
-// Rotte della traccia (aggiunte con /endpoint, una alla volta)
-// ---------------------------------------------------------------
-
-// Ordine dei controlli in ogni rotta:
-//   400 dati non validi → 404 non esiste → 403 non è tua / ruolo sbagliato → 409 lo stato non lo permette
-// Funzioni pronte: autentica, soloReferenti (da copiare per ogni ruolo), leggiCorpo(req),
-// leggiId(testo), dataValida(testo), formattaUtente(riga).
-// Stile: async function (req, res) { ... }, risultato.rows (non { rows }), + al posto di ${...}.
 
 // ---------------------------------------------------------------
 // Frontend

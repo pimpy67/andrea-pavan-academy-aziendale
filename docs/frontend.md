@@ -21,7 +21,7 @@ Utenti per provare (password `Password123!`): Referente `referente.laura@azienda
 |---|---|---|
 | `login.html` + `js/login.js` | login, messaggio "Credenziali non valide", salva token e utente, va a `paginaIniziale(ruolo)` | ✅ |
 | `registrazione.html` + `js/registrazione.js` | registrazione (il ruolo lo mette il server: Dipendente) | ✅ |
-| `js/api.js` | `chiamaApi(percorso, opzioni)` con il token, ritorno al login sul 401, sessione in `localStorage`, `formattaData`, `formattaPeriodo` | ✅ |
+| `js/api.js` | `chiamaApi(percorso, opzioni)` con il token, ritorno al login sul 401, sessione in `localStorage`, `formattaData`, `dataOppureTrattino` | ✅ |
 | `js/menu.js` | menu per ruolo, `proteggiPagina`, `esciDallApp` (logout: toglie il token), `creaCella`, `creaPulsante`, `creaEtichettaStato`, `mostraMessaggio`, `creaPulsanteTema` | ✅ |
 | `css/stile.css` | stile comune, tema chiaro/scuro con le variabili in `:root` | ✅ |
 | `home.html` + `js/home.js` | pagina protetta di esempio | tolta nel passo 1 ✅ |
