@@ -558,6 +558,97 @@ Content-Type: application/json
   "data_scadenza": "2027-01-31"
 }
 
+### Modifica corso come Referente (corso 8, Public speaking)
+# Risposta attesa: 200 { corso_id: 8, titolo: "Public speaking avanzato", durata_ore: 10, obbligatorio: false, attivo: true, ... }
+# Dopo la prova: rimettere titolo "Public speaking", descrizione null, durata 8 (oppure docker compose down -v)
+PUT {{baseUrl}}/corsi/8
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "titolo": "Public speaking avanzato",
+  "descrizione": "Parlare in pubblico con sicurezza.",
+  "categoria": "Soft skill",
+  "durata_ore": 10,
+  "obbligatorio": false,
+  "attivo": true
+}
+
+### Riattiva un corso non attivo (corso 7) con la modifica
+# Risposta attesa: 200 con attivo: true. Dopo la prova: rimettere attivo false
+PUT {{baseUrl}}/corsi/7
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "titolo": "Posta elettronica con il vecchio gestionale",
+  "descrizione": "Corso sul sistema di posta dismesso nel 2026: non più proposto.",
+  "categoria": "Informatica",
+  "durata_ore": 4,
+  "obbligatorio": false,
+  "attivo": true
+}
+
+### Modifica corso con durata zero
+# Risposta attesa: 400 "La durata deve essere un numero intero maggiore di zero"
+PUT {{baseUrl}}/corsi/8
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "titolo": "Public speaking",
+  "categoria": "Soft skill",
+  "durata_ore": 0
+}
+
+### Modifica corso con titolo vuoto
+# Risposta attesa: 400 "Titolo obbligatorio"
+PUT {{baseUrl}}/corsi/8
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "titolo": "",
+  "categoria": "Soft skill",
+  "durata_ore": 8
+}
+
+### Modifica corso con id non valido
+# Risposta attesa: 400 "Id non valido"
+PUT {{baseUrl}}/corsi/abc
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "titolo": "Public speaking",
+  "categoria": "Soft skill",
+  "durata_ore": 8
+}
+
+### Modifica corso inesistente
+# Risposta attesa: 404 "Corso non trovato"
+PUT {{baseUrl}}/corsi/999
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "titolo": "Public speaking",
+  "categoria": "Soft skill",
+  "durata_ore": 8
+}
+
+### Modifica corso come Dipendente
+# Risposta attesa: 403 "Operazione non consentita per il tuo ruolo"
+PUT {{baseUrl}}/corsi/8
+Authorization: Bearer {{tokenDipendente}}
+Content-Type: application/json
+
+{
+  "titolo": "Public speaking",
+  "categoria": "Soft skill",
+  "durata_ore": 8
+}
+
 ### Rotta inesistente
 # Risposta attesa: 404 "Rotta non trovata"
 GET {{baseUrl}}/non-esiste

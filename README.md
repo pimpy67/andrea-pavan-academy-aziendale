@@ -93,7 +93,8 @@ Chi si registra da `registrazione.html` diventa sempre Dipendente: i Referenti e
 | `GET /api/assegnazioni-corsi/:id` (Dipendente: solo la sua, altrimenti 403; Referente: tutte) | ✅ |
 | `POST /api/corsi` (solo Referente, validazioni della traccia) | ✅ |
 | `POST /api/assegnazioni-corsi` (solo Referente; 409 se il corso non è attivo) | ✅ |
+| `PUT /api/corsi/:id` (solo Referente, anche per riattivare) | ✅ |
 | Database: `utenti`, `corsi`, `assegnazioni_corsi`, dati di prova, query di verifica | ✅ |
-| Altri endpoint della traccia | da fare: 7 su 17, elenco e ordine in `docs/endpoint.md` |
+| Altri endpoint della traccia | da fare: 6 su 17, elenco e ordine in `docs/endpoint.md` |
 | Frontend: login, registrazione, menu, `home.html` di esempio | ✅ (da adattare ai ruoli della traccia) |
 | Pagine della traccia | da fare (`/piano frontend`, poi `/pagina`) |

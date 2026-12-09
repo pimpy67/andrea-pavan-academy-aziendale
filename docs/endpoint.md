@@ -32,7 +32,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | 5 | GET | `/api/corsi` | sì | Referente | ✅ |
 | 6 | GET | `/api/corsi/:id` | sì | Referente | ✅ |
 | 7 | POST | `/api/corsi` | sì | Referente | ✅ |
-| 8 | PUT | `/api/corsi/:id` | sì | Referente | ⏳ |
+| 8 | PUT | `/api/corsi/:id` | sì | Referente | ✅ |
 | 9 | PUT | `/api/corsi/:id/disattiva` | sì | Referente | ⏳ |
 | 10 | DELETE | `/api/corsi/:id` | sì | Referente | ⏳ |
 | 11 | GET | `/api/assegnazioni-corsi` | sì | Dipendente (solo le sue), Referente (tutte) | ✅ |
@@ -43,7 +43,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | 16 | PUT | `/api/assegnazioni-corsi/:id/annulla` | sì | Referente | ⏳ |
 | 17 | GET | `/api/statistiche/academy` | sì | Referente | ⏳ |
 
-**Totale:** 17 endpoint della traccia (10 fatti, 7 da fare), più `/api/salute`.
+**Totale:** 17 endpoint della traccia (11 fatti, 6 da fare), più `/api/salute`.
 
 ---
 
@@ -112,14 +112,15 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | Errori | 400 "Titolo obbligatorio" / "Categoria obbligatoria" (anche solo spazi) / "Il titolo può avere al massimo 100 caratteri" / "La categoria può avere al massimo 50 caratteri" / "La descrizione deve essere un testo" / "La durata deve essere un numero intero maggiore di zero" (anche `"4"` come testo, `2.5`, oltre 2147483647) / "Obbligatorio deve essere true o false" / "Attivo deve essere true o false" / "JSON non valido"; 401, 403 |
 | Sicurezza | validazioni della traccia lato server con `leggiDatiCorso` (riusata dal `PUT`); testi puliti con `trim` |
 
-### 8. `PUT /api/corsi/:id` ⏳
+### 8. `PUT /api/corsi/:id` ✅
 
 | Voce | Contenuto |
 |---|---|
 | Ruoli | Referente |
 | Input | percorso: `id`; corpo: tutti i campi del 7, `attivo` compreso (è così che si riattiva un corso, decisione 8) |
 | Risposta OK | 200, il corso modificato |
-| Errori | 400 (come il 7, più id non valido), 404 "Corso non trovato", 401, 403 |
+| Errori | 400 "Id non valido" e gli stessi del 7 (stessa funzione `leggiDatiCorso`), 404 "Corso non trovato", 401, 403. Ordine: id → corpo → esistenza |
+| Note | `obbligatorio` e `attivo` mancanti valgono `false` e `true` come nel 7: il form manda sempre tutti i campi. Una sola query `UPDATE ... RETURNING`: nessuna riga = 404 |
 | Nota | disattivare un corso non tocca le assegnazioni già esistenti |
 
 ### 9. `PUT /api/corsi/:id/disattiva` ⏳

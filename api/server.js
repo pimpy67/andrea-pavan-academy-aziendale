@@ -557,6 +557,42 @@ app.post('/api/corsi', autentica, soloReferenti, async function (req, res) {
   res.status(201).json(inserito.rows[0]);
 });
 
+// PUT /api/corsi/:id: modifica tutti i campi di un corso, attivo compreso (così si riattiva, decisione 8).
+// Stesse validazioni della creazione (leggiDatiCorso). Le assegnazioni già fatte non cambiano.
+app.put('/api/corsi/:id', autentica, soloReferenti, async function (req, res) {
+  const id = leggiId(req.params.id);
+  if (id === null) {
+    return res.status(400).json({ errore: 'Id non valido' });
+  }
+
+  const datiCorso = leggiDatiCorso(leggiCorpo(req));
+  if (datiCorso.errore !== null) {
+    return res.status(400).json({ errore: datiCorso.errore });
+  }
+
+  // Una sola query: se RETURNING non restituisce righe, il corso non esiste.
+  const risultato = await pool.query(
+    `UPDATE corsi
+     SET titolo = $1, descrizione = $2, categoria = $3, durata_ore = $4, obbligatorio = $5, attivo = $6
+     WHERE corso_id = $7
+     RETURNING corso_id, titolo, descrizione, categoria, durata_ore, obbligatorio, attivo`,
+    [
+      datiCorso.titolo,
+      datiCorso.descrizione,
+      datiCorso.categoria,
+      datiCorso.durataOre,
+      datiCorso.obbligatorio,
+      datiCorso.attivo,
+      id,
+    ]
+  );
+  if (risultato.rows.length === 0) {
+    return res.status(404).json({ errore: 'Corso non trovato' });
+  }
+
+  res.json(risultato.rows[0]);
+});
+
 // ---------------------------------------------------------------
 // Assegnazioni dei corsi
 // ---------------------------------------------------------------

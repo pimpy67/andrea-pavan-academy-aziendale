@@ -239,3 +239,20 @@ Dettagli completi e diagramma ER: `docs/modello-dati.md`.
 | 10 | messaggio data di assegnazione | "La data di assegnazione deve essere una data AAAA-MM-GG" | "Data di assegnazione non valida", "data_assegnazione non valida" |
 | 11 | messaggio scadenza | "La data di scadenza è obbligatoria (AAAA-MM-GG)" | "Data di scadenza non valida", "Scadenza obbligatoria" |
 | 12 | messaggio scadenza prima dell'assegnazione | "La data di scadenza non può essere precedente alla data di assegnazione" | "Scadenza prima dell'assegnazione", "Date non valide" |
+
+## Endpoint `PUT /api/corsi/:id` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Solo Referente: `autentica` + `soloReferenti` | "solo un referente Academy può creare, modificare o disattivare corsi" | – |
+| Stesse validazioni del POST con `leggiDatiCorso` | la funzione era stata scritta apposta per le due rotte | ricopiare i controlli |
+| Si modificano tutti i campi, `attivo` compreso | decisione 8: è così che si riattiva un corso | un endpoint `/riattiva` (non chiesto dalla traccia) |
+| `obbligatorio` / `attivo` mancanti = `false` / `true`, come nel POST | il PUT sostituisce tutto il corso e il form manda sempre tutti i campi | tenere il valore salvato (servirebbe una lettura in più) |
+| Una sola query `UPDATE ... RETURNING`: nessuna riga = 404 | niente SELECT prima: meno codice, stesso risultato | SELECT per l'esistenza, poi UPDATE |
+| Ordine: id (400) → corpo (400) → esistenza (404) | regola del progetto: prima i dati, poi l'esistenza | – |
+| Le assegnazioni esistenti non cambiano (anche disattivando con `attivo: false`) | la regola sui corsi non attivi vale solo per le nuove assegnazioni | – |
+| Query 5.13 e 5.14 con `BEGIN ... ROLLBACK` | provate senza cambiare il database | – |
+
+**Nomi scelti:** nessun nome nuovo. Riusati `id`, `leggiId`, `leggiDatiCorso`, `datiCorso`, `risultato`, "Id non valido", "Corso non trovato".
+
+**Nota sulle prove:** un corpo con lettere accentate mandato con `curl` da Git Bash su Windows non arriva in UTF-8 (la "ù" di "più" è stata salvata male nel corso 7). Il corso è stato ripristinato con i valori del seed da un file SQL in UTF-8. Non è un difetto dell'API: REST Client e il browser mandano UTF-8.

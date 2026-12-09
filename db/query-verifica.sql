@@ -448,3 +448,24 @@ INSERT INTO assegnazioni_corsi (corso_id, dipendente_id, data_assegnazione, data
 VALUES (4, 6, '2026-12-09', '2027-01-31')
 RETURNING assegnazione_id, corso_id, dipendente_id, data_assegnazione, data_scadenza, stato, data_completamento;
 ROLLBACK;
+
+-- 5.13 PUT /api/corsi/7 – modifica tutti i campi, attivo compreso: qui si riattiva il corso 7
+--      (dentro BEGIN ... ROLLBACK: il database non cambia).
+--      Nella rotta: titolo → $1, descrizione → $2, categoria → $3, durata_ore → $4, obbligatorio → $5,
+--      attivo → $6, id → $7. RETURNING senza righe = il corso non esiste (404).
+--      Atteso: 1 riga, corso 7 "Posta elettronica (nuovo gestionale)", 6 ore, attivo = t
+BEGIN;
+UPDATE corsi
+SET titolo = 'Posta elettronica (nuovo gestionale)', descrizione = 'Corso aggiornato.', categoria = 'Informatica',
+    durata_ore = 6, obbligatorio = false, attivo = true
+WHERE corso_id = 7
+RETURNING corso_id, titolo, descrizione, categoria, durata_ore, obbligatorio, attivo;
+ROLLBACK;
+
+-- 5.14 PUT /api/corsi/999 – corso inesistente.   Atteso: UPDATE 0, nessuna riga (nella rotta: 404)
+BEGIN;
+UPDATE corsi
+SET titolo = 'X', descrizione = NULL, categoria = 'X', durata_ore = 1, obbligatorio = false, attivo = true
+WHERE corso_id = 999
+RETURNING corso_id;
+ROLLBACK;
