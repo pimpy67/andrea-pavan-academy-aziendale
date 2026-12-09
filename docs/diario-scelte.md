@@ -535,3 +535,31 @@ Risultati calcolati a mano dal seed e confrontati con l'API (uguali): settembre 
 | 4 | clic su Elimina | `eliminaCorso` | `alClicElimina`, `cancellaCorso` |
 | 5 | parametro lista di `riempiCategorie` | `elenco` | `righe`, `dati` |
 | 6 | parametro `<select>` di `riempiCategorie` | `tendina` | `tendinaCategorie`, `selectCategorie` |
+
+## Pagina `corso-form.html` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Un solo form per nuovo e modifica: senza `?id=` fa `POST /api/corsi`, con `?id=3` si riempie con `GET /api/corsi/3` e salva con `PUT` | piano del frontend, pagina 8; i campi sono gli stessi | due pagine separate |
+| Nomi dei campi uguali a quelli dell'API (`titolo`, `descrizione`, `categoria`, `durata_ore`, `obbligatorio`, `attivo`) | il corpo si costruisce senza tradurre nomi | nomi diversi nell'HTML |
+| Controlli del browser (`required`, `maxlength` 100/50, `min="1"`, `step="1"`), **senza** `novalidate` | piano del frontend; i controlli veri li rifà l'API, e i suoi 400 (es. titolo di soli spazi) si mostrano nel messaggio | `novalidate` e controlli scritti in JavaScript come nella registrazione |
+| `durata_ore` mandata con `Number(...)`, obbligatorio e attivo come `checked` (vero/falso) | l'API vuole un intero JSON e due booleani; nel `PUT` sono obbligatori | mandare i testi dei campi |
+| Casella "Attivo" sempre presente (spuntata nel nuovo) | in modifica serve per riattivare un corso (decisione 8) | mostrarla solo in modifica |
+| Se il `GET` del corso fallisce (400 / 404) il form si nasconde e resta il messaggio | non si può modificare un corso che non c'è | lasciare il form vuoto |
+| Dopo il salvataggio si torna a `corsi.html?salvato=1`, che mostra "Corso salvato." (aggiunta di 4 righe in `corsi.js`) | stesso schema di `login.html?registrato=1`; si vede subito il corso nel catalogo | restare nel form (rischio di creare due volte lo stesso corso) |
+| Pulsante "Salva" disabilitato durante la chiamata | niente doppi corsi con un doppio clic | – |
+| Classe `campo-spunta` in `stile.css` | la casella va accanto all'etichetta e non larga quanto la pagina | – |
+| Nessuna voce di menu | i form si aprono dai pulsanti (sezione 3 del piano) | – |
+
+**Nomi scelti** (tutte le proposte, "ok"):
+
+| # | Cosa è | Scelto | Alternative scartate |
+|---|---|---|---|
+| 1 | titolo del form | `titolo-form` / `titoloForm` | `titolo-pagina`, `intestazione-form` |
+| 2 | id del form | `modulo-corso` | `form-corso`, `modulo-dati-corso` |
+| 3 | id del pulsante | `pulsante-salva` | `pulsante-salva-corso`, `pulsante-invia` |
+| 4 | classe della casella | `campo-spunta` | `campo-casella`, `campo-scelta` |
+| 5 | id dall'indirizzo | `idCorso` | `corsoId`, `idScelto` |
+| 6 | riempie il form | `caricaCorso` | `riempiModulo`, `leggiCorso` |
+| 7 | invio del form | `salvaCorso` | `inviaCorso`, `registraCorso` |
+| 8 | parametro di ritorno | `salvato` | `ok`, `modificato` |

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Corso – Academy aziendale</title>
+  <script>if (localStorage.getItem("tema") === "scuro") { document.documentElement.dataset.tema = "scuro"; }</script>
+  <link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+  <nav id="menu" class="menu"></nav>
+
+  <!-- Form del corso (solo Referente): senza ?id= crea un corso nuovo (POST),
+       con ?id=3 modifica il corso 3 (PUT). I nomi dei campi sono quelli dell'API. -->
+  <main>
+    <section class="riquadro riquadro-stretto">
+      <p><a href="corsi.html">← Catalogo corsi</a></p>
+      <h1 id="titolo-form">Nuovo corso</h1>
+
+      <p id="messaggio" class="messaggio" hidden></p>
+
+      <!-- Senza novalidate: required e min li controlla già il browser.
+           I controlli che contano li rifà l'API, e i suoi errori 400 compaiono nel messaggio. -->
+      <form id="modulo-corso">
+        <div class="campo">
+          <label for="titolo">Titolo</label>
+          <input id="titolo" name="titolo" type="text" maxlength="100" required>
+        </div>
+        <div class="campo">
+          <label for="descrizione">Descrizione</label>
+          <textarea id="descrizione" name="descrizione" rows="4"></textarea>
+          <span class="nota">Facoltativa.</span>
+        </div>
+        <div class="campo">
+          <label for="categoria">Categoria</label>
+          <input id="categoria" name="categoria" type="text" maxlength="50" required>
+        </div>
+        <div class="campo">
+          <label for="durata_ore">Durata in ore</label>
+          <input id="durata_ore" name="durata_ore" type="number" min="1" step="1" required>
+        </div>
+        <div class="campo campo-spunta">
+          <input id="obbligatorio" name="obbligatorio" type="checkbox">
+          <label for="obbligatorio">Obbligatorio</label>
+        </div>
+        <div class="campo campo-spunta">
+          <!-- Un corso non attivo non si può usare per nuove assegnazioni. -->
+          <input id="attivo" name="attivo" type="checkbox" checked>
+          <label for="attivo">Attivo</label>
+        </div>
+
+        <div class="azioni">
+          <button id="pulsante-salva" class="pulsante" type="submit">Salva</button>
+          <a class="pulsante pulsante-secondario" href="corsi.html">Annulla</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/corso-form.js"></script>
+</body>
+</html>

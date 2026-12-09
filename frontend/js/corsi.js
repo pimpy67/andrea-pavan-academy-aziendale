@@ -150,6 +150,12 @@ async function caricaPagina() {
   const corsi = await caricaCorsi();
   if (corsi !== null) {
     riempiCategorie(corsi, filtroCategoria);
+
+    // Ritorno dal form (corso-form.js manda a corsi.html?salvato=1): la conferma.
+    const parametri = new URLSearchParams(location.search);
+    if (parametri.has('salvato')) {
+      mostraMessaggio(messaggio, 'Corso salvato.', 'successo');
+    }
   }
 
   // Poi ogni cambio di un filtro ricarica la tabella.

@@ -349,6 +349,17 @@ th {
   gap: 0 16px;
 }
 
+/* Una casella da spuntare (es. Obbligatorio): casella e etichetta sulla stessa riga */
+.campo-spunta {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.campo-spunta input {
+  width: auto; /* gli altri campi occupano tutta la larghezza, la casella no */
+}
+
 /* Un filtro (es. lo stato) sopra una tabella: non serve che occupi tutta la larghezza */
 .campo-filtro {
   max-width: 260px;

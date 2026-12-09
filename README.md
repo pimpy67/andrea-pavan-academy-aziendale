@@ -103,5 +103,5 @@ Chi si registra da `registrazione.html` diventa sempre Dipendente: i Referenti e
 | `GET /api/statistiche/academy` (requisito avanzato, solo Referente; filtri `mese`, `categoria`, `dipendente_id`) | ✅ |
 | Endpoint della traccia | tutti fatti: 17 su 17 (elenco in `docs/endpoint.md`) |
 | Frontend: login, registrazione, menu per ruolo (Dipendente, Referente), stati colorati, tema chiaro/scuro | ✅ |
-| Pagine della traccia: `dashboard-dipendente.html` (le mie scadenze), `miei-corsi.html` (filtri e "Completa"), `dettaglio-corso.html` (dettaglio e "Segna come completato"; `js/completa.js` comune alle due pagine), `dashboard-referente.html` (collegamenti alle funzioni del Referente), `corsi.html` (catalogo con filtri, Disattiva ed Elimina) | ✅ |
+| Pagine della traccia: `dashboard-dipendente.html` (le mie scadenze), `miei-corsi.html` (filtri e "Completa"), `dettaglio-corso.html` (dettaglio e "Segna come completato"; `js/completa.js` comune alle due pagine), `dashboard-referente.html` (collegamenti alle funzioni del Referente), `corsi.html` (catalogo con filtri, Disattiva ed Elimina), `corso-form.html` (nuovo corso e modifica, anche per riattivare) | ✅ |
 | Altre pagine della traccia | da fare: 8 su 10, elenco e ordine in `docs/frontend.md` |
