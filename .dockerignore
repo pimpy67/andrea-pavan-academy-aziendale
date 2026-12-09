@@ -1,0 +1,8 @@
+# Esclusi dal contesto di build: niente segreti, niente dipendenze locali, niente documentazione
+**/node_modules
+**/.env
+.git
+.claude
+docs
+deploy
+traccia-esame.md

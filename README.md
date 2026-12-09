@@ -2,6 +2,8 @@
 
 Piattaforma interna per gestire i percorsi formativi dei dipendenti (esame di Stato ITS, traccia in `traccia-esame.md`).
 
+**Online:** https://academy-andrea-pavan.andreapavan.tech (utenti di prova più sotto).
+
 - I **Referenti Academy** gestiscono il catalogo dei corsi, li assegnano ai dipendenti con una scadenza, modificano o annullano le assegnazioni e consultano le statistiche di completamento per mese e categoria.
 - I **Dipendenti** vedono solo i corsi assegnati a sé, li filtrano per stato, categoria e scadenza, ne aprono il dettaglio e li segnano come completati.
 
@@ -149,17 +151,39 @@ Esempio con i dati di prova: `?mese=2026-09&categoria=Sicurezza` → 3 assegnazi
 
 Controllo completo, con le prove e i limiti noti: `docs/controllo-sicurezza.md`.
 
+## Deployment
+
+Indirizzo pubblico: **https://academy-andrea-pavan.andreapavan.tech** (frontend e API, es. `/api/salute`). Con gli utenti di prova qui sopra; le richieste di `api/mock/mock.http` funzionano cambiando `@baseUrl` in `https://academy-andrea-pavan.andreapavan.tech/api`.
+
+Come è fatto:
+- **VPS Ubuntu** con Docker; la cartella dell'app è `/opt/academy-andrea-pavan`.
+- `docker-compose.prod.yml`: PostgreSQL 17 (nessuna porta pubblicata) e l'API costruita da `api/Dockerfile` (`node:24-alpine`, `npm ci --omit=dev`, utente non root), raggiungibile solo dal server su `127.0.0.1:3200`. Al primo avvio PostgreSQL esegue `db/schema.sql` e `db/seed.sql`.
+- **nginx** del server inoltra il sottodominio alla porta 3200; **HTTPS** con certificato Let's Encrypt (certbot), da HTTP si viene reindirizzati a HTTPS. Record DNS su Cloudflare.
+- Segreti solo nel file `.env` del server (permessi 600, modello in `deploy/.env.example`), generati lì: password del database e `JWT_SECRET` diversi da quelli locali.
+
+Per aggiornare dopo una modifica, dalla cartella del progetto:
+
+```bash
+tar czf - --exclude=node_modules --exclude=.env docker-compose.prod.yml .dockerignore api db frontend deploy | ssh root@<IP> "tar xzf - -C /opt/academy-andrea-pavan"
+ssh root@<IP> "cd /opt/academy-andrea-pavan && docker compose -f docker-compose.prod.yml up -d --build"
+```
+
+Il volume del database resta (i dati non si perdono); `down -v` lo cancella e riparte dal seed.
+
 ## Struttura
 
 ```
 .
-├── docker-compose.yml         PostgreSQL 17 + pgAdmin 4
+├── docker-compose.yml         PostgreSQL 17 + pgAdmin 4 (sviluppo)
+├── docker-compose.prod.yml    produzione sul VPS: PostgreSQL + API (vedi Deployment)
+├── deploy/.env.example        modello dei segreti di produzione
 ├── traccia-esame.md           la traccia (PDF originale in docs/traccia-originale.pdf)
 ├── CLAUDE.md                  regole di lavoro per Claude Code
 ├── .claude/commands/          comandi personalizzati (/avvio, /analisi, /database, /endpoint, /pagina, ...)
 ├── api/
 │   ├── server.js              API Express: middleware (log, autentica, soloReferenti, soloDipendenti), tutte le rotte
 │   ├── package.json
+│   ├── Dockerfile             immagine dell'API per la produzione
 │   ├── .env.example           da copiare in .env
 │   └── mock/mock.http         richieste di prova per REST Client
 ├── db/
@@ -194,4 +218,4 @@ Controllo completo, con le prove e i limiti noti: `docs/controllo-sicurezza.md`.
 | Frontend: 12 pagine su 12 (elenco in `docs/frontend.md`), menu per ruolo, responsive, tema chiaro/scuro | ✅ |
 | Controllo di sicurezza (`docs/controllo-sicurezza.md`) | ✅ |
 | Prova finale dei casi d'uso (`docs/prova-finale.md`) | ✅ |
-| Deploy | non fatto (facoltativo) |
+| Deployment: https://academy-andrea-pavan.andreapavan.tech (VPS, Docker, nginx, HTTPS) | ✅ |
