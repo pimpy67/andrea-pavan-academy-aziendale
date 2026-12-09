@@ -603,6 +603,31 @@ app.put('/api/corsi/:id', autentica, soloReferenti, async function (req, res) {
   res.json(risultato.rows[0]);
 });
 
+// PUT /api/corsi/:id/disattiva: mette attivo = false, senza corpo. Si può sempre (decisione 8):
+// è la strada per i corsi che hanno assegnazioni e quindi non si possono eliminare.
+// Le assegnazioni già fatte non cambiano; il corso non è più usabile per quelle nuove (409 nel POST).
+// Un corso già non attivo risponde comunque 200: il risultato è lo stesso.
+app.put('/api/corsi/:id/disattiva', autentica, soloReferenti, async function (req, res) {
+  const id = leggiId(req.params.id);
+  if (id === null) {
+    return res.status(400).json({ errore: 'Id non valido' });
+  }
+
+  // Una sola query: se RETURNING non restituisce righe, il corso non esiste.
+  const risultato = await pool.query(
+    `UPDATE corsi
+     SET attivo = false
+     WHERE corso_id = $1
+     RETURNING corso_id, titolo, descrizione, categoria, durata_ore, obbligatorio, attivo`,
+    [id]
+  );
+  if (risultato.rows.length === 0) {
+    return res.status(404).json({ errore: 'Corso non trovato' });
+  }
+
+  res.json(risultato.rows[0]);
+});
+
 // DELETE /api/corsi/:id: elimina un corso, solo se non ha assegnazioni collegate
 // (traccia: "un corso non può essere eliminato se ha assegnazioni collegate"; si può solo disattivare).
 // Ordine: 400 id → 404 corso → 409 assegnazioni collegate. Risposta 204 senza corpo.

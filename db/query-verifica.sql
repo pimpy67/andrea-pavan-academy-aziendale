@@ -508,3 +508,29 @@ SELECT count(*) AS collegate FROM assegnazioni_corsi WHERE corso_id = 7;
 BEGIN;
 DELETE FROM corsi WHERE corso_id = 8;
 ROLLBACK;
+
+-- 5.20 PUT /api/corsi/3/disattiva – corso attivo con 3 assegnazioni.
+--      Atteso: UPDATE 1, attivo = f; le assegnazioni del corso restano 3, con lo stato di prima
+BEGIN;
+UPDATE corsi
+SET attivo = false
+WHERE corso_id = 3
+RETURNING corso_id, titolo, descrizione, categoria, durata_ore, obbligatorio, attivo;
+SELECT assegnazione_id, stato FROM assegnazioni_corsi WHERE corso_id = 3 ORDER BY assegnazione_id;
+ROLLBACK;
+
+-- 5.21 PUT /api/corsi/7/disattiva – corso già non attivo.   Atteso: UPDATE 1, attivo = f (nella rotta: 200)
+BEGIN;
+UPDATE corsi
+SET attivo = false
+WHERE corso_id = 7
+RETURNING corso_id, titolo, descrizione, categoria, durata_ore, obbligatorio, attivo;
+ROLLBACK;
+
+-- 5.22 PUT /api/corsi/999/disattiva – corso che non esiste.   Atteso: UPDATE 0 (nella rotta: 404)
+BEGIN;
+UPDATE corsi
+SET attivo = false
+WHERE corso_id = 999
+RETURNING corso_id;
+ROLLBACK;

@@ -33,7 +33,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | 6 | GET | `/api/corsi/:id` | sì | Referente | ✅ |
 | 7 | POST | `/api/corsi` | sì | Referente | ✅ |
 | 8 | PUT | `/api/corsi/:id` | sì | Referente | ✅ |
-| 9 | PUT | `/api/corsi/:id/disattiva` | sì | Referente | ⏳ |
+| 9 | PUT | `/api/corsi/:id/disattiva` | sì | Referente | ✅ |
 | 10 | DELETE | `/api/corsi/:id` | sì | Referente | ✅ |
 | 11 | GET | `/api/assegnazioni-corsi` | sì | Dipendente (solo le sue), Referente (tutte) | ✅ |
 | 12 | GET | `/api/assegnazioni-corsi/:id` | sì | Dipendente (solo la sua), Referente | ✅ |
@@ -43,7 +43,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | 16 | PUT | `/api/assegnazioni-corsi/:id/annulla` | sì | Referente | ⏳ |
 | 17 | GET | `/api/statistiche/academy` | sì | Referente | ⏳ |
 
-**Totale:** 17 endpoint della traccia (13 fatti, 4 da fare), più `/api/salute`.
+**Totale:** 17 endpoint della traccia (14 fatti, 3 da fare), più `/api/salute`.
 
 ---
 
@@ -123,7 +123,7 @@ Utenti del seed usati negli esempi (password `Password123!`):
 | Note | nel `PUT` `obbligatorio` e `attivo` sono **obbligatori**: se mancano 400 "Obbligatorio deve essere true o false" / "Attivo deve essere true o false", così un corso non attivo non si riattiva per sbaglio (nel `POST` restano facoltativi). Una sola query `UPDATE ... RETURNING`: nessuna riga = 404 |
 | Nota | disattivare un corso non tocca le assegnazioni già esistenti |
 
-### 9. `PUT /api/corsi/:id/disattiva` ⏳
+### 9. `PUT /api/corsi/:id/disattiva` ✅
 
 | Voce | Contenuto |
 |---|---|

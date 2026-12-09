@@ -321,3 +321,18 @@ Provato: scadenza 2026-11-30 → "Scaduto"; scadenza oggi o futura → "Assegnat
 | 2 | numero contato | `numeroCollegate` | `quante`, `totaleCollegate` |
 
 Nuova variabile in testa a `mock.http`: `@idCorsoDaEliminare`, l'id del corso creato dalla richiesta `creaCorsoDaEliminare`.
+
+## Endpoint `PUT /api/corsi/:id/disattiva` (9/12/2026)
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Solo Referente: `autentica` + `soloReferenti` | "solo un referente Academy può creare, modificare o disattivare corsi" | – |
+| Nessun corpo: la rotta mette sempre `attivo = false` | il percorso dice già cosa fare; per riattivare c'è `PUT /api/corsi/:id` (decisione 8) | leggere `attivo` dal corpo (sarebbe un doppione della modifica) |
+| Una sola query `UPDATE ... RETURNING`: 0 righe → 404 | come in `PUT /api/corsi/:id`, niente `SELECT` prima | `SELECT` per il 404, poi `UPDATE` |
+| Corso già non attivo → 200, non 409 | il risultato è quello chiesto; la traccia non lo vieta (decisione 8: "`PUT /disattiva` sempre") | 409 "Il corso è già non attivo" |
+| Le assegnazioni già esistenti non cambiano | la traccia vieta solo le **nuove** assegnazioni su un corso non attivo (409 nel `POST`, già fatto) | annullare le assegnazioni del corso |
+| Rotta scritta dopo `PUT /api/corsi/:id` | ha un pezzo in più nel percorso, non si confonde con `/:id`; raggruppata con le altre rotte dei corsi | – |
+| `mock.http`: disattiva il corso 3, prova il 409 nel `POST`, poi lo riattiva con `PUT /api/corsi/3` | il caso vero è un corso attivo con assegnazioni; l'ultima richiesta rimette il database com'era | disattivare solo il corso 7, già non attivo (non mostra niente) |
+| Query 5.20-5.22 (`BEGIN ... ROLLBACK`) | provate senza cambiare il database | – |
+
+**Nomi scelti:** nessun nome nuovo; si riusano `id` e `risultato` come in `PUT /api/corsi/:id`, e i messaggi "Id non valido" e "Corso non trovato".

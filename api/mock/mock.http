@@ -839,6 +839,68 @@ Authorization: Bearer {{tokenDipendente}}
 # Risposta attesa: 401 "Token mancante"
 DELETE {{baseUrl}}/corsi/8
 
+### Disattiva un corso attivo con assegnazioni (corso 3, Excel avanzato)
+# Risposta attesa: 200, il corso 3 con "attivo": false; le sue assegnazioni (3, 12, 15) non cambiano.
+# Dopo le due richieste seguenti esegui "Riattiva il corso 3", così il database torna com'era.
+PUT {{baseUrl}}/corsi/3/disattiva
+Authorization: Bearer {{tokenReferente}}
+
+### Nuova assegnazione sul corso 3 appena disattivato
+# Risposta attesa: 409 "Il corso non è attivo"
+POST {{baseUrl}}/assegnazioni-corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "corso_id": 3,
+  "dipendente_id": 6,
+  "data_scadenza": "2027-03-31"
+}
+
+### Disattiva di nuovo il corso 3 (già non attivo)
+# Risposta attesa: 200, sempre "attivo": false (il risultato è lo stesso)
+PUT {{baseUrl}}/corsi/3/disattiva
+Authorization: Bearer {{tokenReferente}}
+
+### Riattiva il corso 3 con la modifica (attivo: true): rimette il corso com'era nel seed
+# Risposta attesa: 200, il corso 3 con "attivo": true
+PUT {{baseUrl}}/corsi/3
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "titolo": "Excel avanzato",
+  "descrizione": "Tabelle pivot, funzioni di ricerca, grafici e convalida dei dati per i report aziendali.",
+  "categoria": "Informatica",
+  "durata_ore": 12,
+  "obbligatorio": false,
+  "attivo": true
+}
+
+### Disattiva il corso 7 (già non attivo nel seed)
+# Risposta attesa: 200, il corso 7 con "attivo": false
+PUT {{baseUrl}}/corsi/7/disattiva
+Authorization: Bearer {{tokenReferente}}
+
+### Disattiva corso con id non valido
+# Risposta attesa: 400 "Id non valido"
+PUT {{baseUrl}}/corsi/abc/disattiva
+Authorization: Bearer {{tokenReferente}}
+
+### Disattiva corso inesistente
+# Risposta attesa: 404 "Corso non trovato"
+PUT {{baseUrl}}/corsi/999/disattiva
+Authorization: Bearer {{tokenReferente}}
+
+### Disattiva corso come Dipendente
+# Risposta attesa: 403 "Operazione non consentita per il tuo ruolo"
+PUT {{baseUrl}}/corsi/3/disattiva
+Authorization: Bearer {{tokenDipendente}}
+
+### Disattiva corso senza token
+# Risposta attesa: 401 "Token mancante"
+PUT {{baseUrl}}/corsi/3/disattiva
+
 ### Rotta inesistente
 # Risposta attesa: 404 "Rotta non trovata"
 GET {{baseUrl}}/non-esiste
