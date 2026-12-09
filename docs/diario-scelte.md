@@ -414,3 +414,28 @@ Risultati calcolati a mano dal seed e confrontati con l'API (uguali): settembre 
 | 1 | testo fisso della query | `SELECT_STATISTICHE` | `QUERY_STATISTICHE`, `SELECT_STATISTICHE_ACADEMY` |
 | 2 | filtro mese | `filtroMese` | `meseRichiesto`, `filtroPeriodo` |
 | 3 | messaggio 400 del mese | "Il filtro mese deve essere nel formato AAAA-MM" | "Il filtro mese non è valido", "Mese non valido (AAAA-MM)" |
+
+## Pagina `dashboard-dipendente.html` (9/12/2026) – primo passo del frontend
+
+| Decisione | Perché | Alternativa scartata |
+|---|---|---|
+| Base adattata qui: `NOME_APP` = "Academy aziendale", ruoli `Dipendente` e `Referente` in `VOCI_MENU`, `paginaIniziale` con un `if` per ruolo | traccia: "una dashboard coerente con il proprio ruolo" | lasciare `home.html` comune ai due ruoli |
+| Nel menu solo le voci delle pagine che esistono (oggi: "Dashboard"); le altre si aggiungono con la loro `/pagina` | nessun link a pagine che non ci sono | mettere subito tutte le voci |
+| `home.html` e `home.js` eliminati | sostituiti dalle dashboard, nessun link punta più lì | tenerli fino alla consegna |
+| Finché non c'è `dashboard-referente.html` (passo 4), il Referente dopo il login trova "Rotta non trovata" | è temporaneo, e nei passi 1-3 si prova solo il Dipendente | rimandare a dopo la modifica di `paginaIniziale` |
+| "Le mie scadenze" = corsi da fare: due chiamate (`?stato=Scaduto`, poi `?stato=Assegnato`), prima le scadute | sono le più urgenti; l'API ordina già per scadenza e filtra con l'id del token (decisione 11) | una chiamata sola e un ordinamento in JavaScript |
+| Nella tabella tutti i campi dell'assegnazione chiesti dalla traccia, anche "Completato il" (qui sempre "–") e il link "Dettaglio" | controllo 1 di `docs/frontend.md` | solo titolo e scadenza |
+| Nessun pulsante "Completa" in dashboard | la dashboard porta alle funzioni; il completamento sta in "I miei corsi" e nel dettaglio | duplicare il pulsante |
+| Colori degli stati: Assegnato giallo, Completato e Attivo verde, Scaduto rosso, Annullato e Non attivo grigio (variabili nuove `--colore-neutro`, `--colore-neutro-sfondo` nei due temi) | si distinguono a colpo d'occhio; colori solo come variabili | un colore per ogni stato |
+| Titoli di login e registrazione: "– Academy aziendale" | nome dell'app della traccia | – |
+
+**Nomi scelti** ("5b", il resto "ok"):
+
+| # | Cosa è | Scelto | Alternative scartate |
+|---|---|---|---|
+| 1 | id del `<tbody>` | `elenco-scadenze` | `corpo-scadenze`, `righe-scadenze` |
+| 2 | funzione della riga | `creaRigaScadenza` | `rigaScadenza`, `mostraAssegnazione` |
+| 3 | le due risposte | `scadute`, `assegnate` | `corsiScaduti`/`corsiAssegnati`, `rispostaScadute`/`rispostaAssegnate` |
+| 4 | le liste unite | `daFare` | `scadenze`, `corsiDaFare` |
+| 5 | data o "–" (in `api.js`) | `dataOppureTrattino` (scelta dell'utente) | `dataOTrattino` (proposta), `formattaDataFacoltativa` |
+| 6 | colori degli stati spenti | `--colore-neutro`, `--colore-neutro-sfondo` | `--colore-spento`, `--colore-annullato` |

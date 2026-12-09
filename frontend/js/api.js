@@ -151,6 +151,16 @@ function formattaData(testo) {
   return data.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
+// Per le date facoltative (es. la data di completamento): la data formattata, oppure '–' se manca,
+// così nella tabella la cella non resta vuota e si capisce che il dato non c'è.
+function dataOppureTrattino(testo) {
+  const data = formattaData(testo);
+  if (data === '') {
+    return '–';
+  }
+  return data;
+}
+
 // Periodo da una data a un'altra: '29/10/2026 – 03/11/2026', oppure una data sola se dura un giorno.
 function formattaPeriodo(inizio, fine) {
   if (inizio === fine) {

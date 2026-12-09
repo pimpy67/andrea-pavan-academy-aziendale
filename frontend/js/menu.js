@@ -4,16 +4,17 @@
 // Ogni pagina ha in alto <nav id="menu" class="menu"></nav>: lo riempie questo file.
 // =====================================================================
 
-// DA ADATTARE alla traccia: il nome dell'app e le voci del menu per ogni ruolo.
+// Il nome dell'app e le voci del menu per ogni ruolo (docs/frontend.md, sezione 3).
 // I ruoli devono essere scritti esattamente come nella colonna ruolo della tabella utenti.
-const NOME_APP = "App d'esame";
+// Una voce si aggiunge quando la sua pagina esiste (/pagina).
+const NOME_APP = 'Academy aziendale';
 
 const VOCI_MENU = {
   Dipendente: [
-    { testo: 'Home', indirizzo: 'home.html' },
+    { testo: 'Dashboard', indirizzo: 'dashboard-dipendente.html' },
   ],
-  Responsabile: [
-    { testo: 'Home', indirizzo: 'home.html' },
+  Referente: [
+    { testo: 'Dashboard', indirizzo: 'dashboard-referente.html' },
   ],
   ospite: [
     { testo: 'Accedi', indirizzo: 'login.html' },
@@ -21,14 +22,17 @@ const VOCI_MENU = {
   ],
 };
 
-// DA ADATTARE: la pagina da aprire dopo il login, in base al ruolo
-// (es. una dashboard diversa per ogni ruolo, con un if per ruolo).
+// La pagina da aprire dopo il login: la dashboard del proprio ruolo
+// (traccia: "una dashboard coerente con il proprio ruolo").
 function paginaIniziale(ruolo) {
-  return 'home.html';
+  if (ruolo === 'Referente') {
+    return 'dashboard-referente.html';
+  }
+  return 'dashboard-dipendente.html';
 }
 
 // Da chiamare per prima cosa in ogni pagina protetta. Esempio:
-//   const utente = proteggiPagina('Responsabile');
+//   const utente = proteggiPagina('Referente');
 //   if (utente !== null) { ... }   // con null la pagina sta già cambiando
 // Senza ruolo (proteggiPagina()) basta essere collegati.
 // - nessuno collegato → login;
@@ -79,7 +83,7 @@ function mostraMenu(utente) {
     }
   }
 
-  // Il nome del file della pagina aperta, es. 'home.html' (vuoto per "/", che è il login).
+  // Il nome del file della pagina aperta, es. 'dashboard-dipendente.html' (vuoto per "/", che è il login).
   let paginaAttuale = location.pathname.split('/').pop();
   if (paginaAttuale === '') {
     paginaAttuale = 'login.html';
@@ -192,8 +196,8 @@ function creaPulsante(testo, classe, alClic) {
   return pulsante;
 }
 
-// Crea l'etichetta colorata di uno stato: 'In attesa' → <span class="stato stato-in-attesa">In attesa</span>.
-// Le classi stato-... sono in stile.css: vanno adattate agli stati della traccia.
+// Crea l'etichetta colorata di uno stato: 'Non attivo' → <span class="stato stato-non-attivo">Non attivo</span>.
+// Le classi stato-... sono in stile.css: Assegnato, Completato, Scaduto, Annullato, Attivo, Non attivo.
 function creaEtichettaStato(stato) {
   const etichetta = document.createElement('span');
   etichetta.className = 'stato stato-' + stato.toLowerCase().replaceAll(' ', '-');

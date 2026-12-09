@@ -18,6 +18,8 @@
   --colore-errore-sfondo: #fee2e2;
   --colore-attesa: #a16207;
   --colore-attesa-sfondo: #fef9c3;
+  --colore-neutro: #4b5563;        /* stati spenti: Annullato, Non attivo */
+  --colore-neutro-sfondo: #e5e7eb;
   --colore-su-primario: #ffffff;   /* testo sopra il colore primario (menu, pulsanti) */
   --colore-campo: #ffffff;         /* sfondo di campi e pulsanti secondari */
   --colore-info-sfondo: #e0e7ff;
@@ -43,6 +45,8 @@
   --colore-errore-sfondo: #7f1d1d;
   --colore-attesa: #fde68a;
   --colore-attesa-sfondo: #78350f;
+  --colore-neutro: #cbd5e1;
+  --colore-neutro-sfondo: #334155;
   --colore-su-primario: #0f172a;
   --colore-campo: #0f172a;
   --colore-info-sfondo: #1e3a8a;
@@ -302,8 +306,9 @@ th {
   font-weight: 600;
 }
 
-/* Etichette colorate degli stati (creaEtichettaStato in menu.js).
-   DA ADATTARE: una classe stato-... per ogni stato della traccia (minuscolo, spazi → trattini). */
+/* Etichette colorate degli stati (creaEtichettaStato in menu.js): una classe stato-... per ogni stato
+   della traccia (minuscolo, spazi → trattini). Assegnazione: Assegnato, Completato, Scaduto, Annullato.
+   Corso: Attivo, Non attivo. */
 .stato {
   display: inline-block;
   padding: 2px 10px;
@@ -313,19 +318,28 @@ th {
   white-space: nowrap;
 }
 
-.stato-in-attesa {
+/* Assegnato: ancora da fare, in tempo */
+.stato-assegnato {
   background: var(--colore-attesa-sfondo);
   color: var(--colore-attesa);
 }
 
-.stato-approvato {
+.stato-completato,
+.stato-attivo {
   background: var(--colore-successo-sfondo);
   color: var(--colore-successo);
 }
 
-.stato-rifiutato {
+/* Scaduto: da fare, ma la scadenza è passata */
+.stato-scaduto {
   background: var(--colore-errore-sfondo);
   color: var(--colore-errore);
+}
+
+.stato-annullato,
+.stato-non-attivo {
+  background: var(--colore-neutro-sfondo);
+  color: var(--colore-neutro);
 }
 
 /* Due campi affiancati (es. data di inizio e di fine); sul telefono uno sotto l'altro */

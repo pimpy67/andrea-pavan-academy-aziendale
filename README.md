@@ -37,7 +37,7 @@ Tutto il resto (modello dei dati, endpoint, pagine, requisito avanzato) è stato
 ├── frontend/              HTML + CSS + JavaScript puro, servito da Express (http://localhost:3000)
 │   ├── login.html         pagina iniziale
 │   ├── registrazione.html
-│   ├── home.html          pagina protetta di esempio
+│   ├── dashboard-*.html   pagine della traccia (elenco in docs/frontend.md)
 │   ├── css/stile.css      stile comune e responsive, tema chiaro e scuro (variabili)
 │   └── js/                api.js (chiamate con il token), menu.js (menu per ruolo), un file per pagina
 └── docs/                  indice in docs/README.md
@@ -102,5 +102,6 @@ Chi si registra da `registrazione.html` diventa sempre Dipendente: i Referenti e
 | Database: `utenti`, `corsi`, `assegnazioni_corsi`, dati di prova, query di verifica | ✅ |
 | `GET /api/statistiche/academy` (requisito avanzato, solo Referente; filtri `mese`, `categoria`, `dipendente_id`) | ✅ |
 | Endpoint della traccia | tutti fatti: 17 su 17 (elenco in `docs/endpoint.md`) |
-| Frontend: login, registrazione, menu, `home.html` di esempio | ✅ (da adattare ai ruoli della traccia) |
-| Pagine della traccia | da fare (`/piano frontend`, poi `/pagina`) |
+| Frontend: login, registrazione, menu per ruolo (Dipendente, Referente), stati colorati, tema chiaro/scuro | ✅ |
+| Pagine della traccia: `dashboard-dipendente.html` (le mie scadenze) | ✅ |
+| Altre pagine della traccia | da fare: 9 su 10, elenco e ordine in `docs/frontend.md` |

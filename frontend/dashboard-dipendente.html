@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard – Academy aziendale</title>
+  <script>if (localStorage.getItem("tema") === "scuro") { document.documentElement.dataset.tema = "scuro"; }</script>
+  <link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+  <nav id="menu" class="menu"></nav>
+
+  <!-- Dashboard del Dipendente: accesso alle sue funzioni e "le mie scadenze"
+       (i corsi ancora da fare, prima gli scaduti, in ordine di scadenza). -->
+  <main>
+    <section class="riquadro">
+      <h1 id="saluto">Benvenuto</h1>
+
+      <div class="azioni">
+        <a class="pulsante" href="miei-corsi.html">I miei corsi</a>
+      </div>
+    </section>
+
+    <section class="riquadro">
+      <h2>Le mie scadenze</h2>
+      <p class="nota">I corsi che devi ancora completare: prima quelli scaduti, poi gli altri in ordine di scadenza.</p>
+      <p id="messaggio" class="messaggio" hidden></p>
+
+      <div class="tabella-contenitore">
+        <table class="tabella-schede">
+          <thead>
+            <tr>
+              <th>Corso</th>
+              <th>Categoria</th>
+              <th>Durata</th>
+              <th>Assegnato il</th>
+              <th>Scadenza</th>
+              <th>Stato</th>
+              <th>Completato il</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="elenco-scadenze"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/dashboard-dipendente.js"></script>
+</body>
+</html>
